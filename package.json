@@ -1,0 +1,17 @@
+{
+    "name": "shoply",
+    "version": "1.0.0",
+    "description": "",
+    "scripts": {
+        "dev:web": "npm run start -w web",
+        "dev:api": "npm run start:dev -w api"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "private": true,
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ]
+}

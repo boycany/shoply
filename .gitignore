@@ -1,0 +1,39 @@
+# Dependencies (any workspace)
+node_modules/
+
+# Build output
+dist/
+out-tsc/
+tmp/
+
+# Test coverage
+coverage/
+
+# Environment variables (keep a committed .env.example as the template)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Angular CLI cache
+.angular/
+
+# Claude Code personal settings (shared skills in .claude/skills are committed)
+.claude/settings.local.json
+
+# IDEs and editors
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
