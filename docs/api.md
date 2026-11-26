@@ -1,0 +1,158 @@
+# API 規格
+
+本文件記錄 API 的設計決定。實作時如有調整，需同步更新本文件。
+
+## 共通規則
+
+### 欄位命名
+
+回傳資料一律使用 `id`，不外洩 MongoDB 的 `_id`。前端也只使用 `id` 呼叫 API，轉換由後端負責。詳見 [ADR 0007](decisions/0007-expose-id-not-mongo-id.md)。
+
+### 分頁格式
+
+分頁 API 統一回傳：
+
+```ts
+interface Page<T> {
+    items: T[];
+    total: number; // 符合條件的總筆數
+    page: number; // 從 1 開始
+    pageSize: number;
+}
+```
+
+推薦商品牆以 offset 分頁，回傳 `{ items, total }`。
+
+### 錯誤回應格式
+
+所有錯誤統一回傳：
+
+```ts
+interface ErrorResponse {
+    statusCode: number;
+    code: string; // 固定的錯誤代碼，前端以此判斷錯誤種類
+    message: string; // 一律為字串，給開發者看的說明
+    details?: Record<string, unknown>; // 依錯誤種類附上前端需要的資料
+    requestId: string; // 對應後端 log 的追蹤編號
+}
+```
+
+範例：
+
+```json
+{
+    "statusCode": 409,
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Insufficient stock",
+    "details": { "sku": "p001-black", "available": 3 },
+    "requestId": "a1b2c3"
+}
+```
+
+由 NestJS 的 Exception Filter 統一轉換，於階段 5 實作。詳見 [ADR 0008](decisions/0008-unified-error-response.md)。
+
+下文各 API 列出的錯誤代碼為初版命名，實作時可調整。
+
+## 商品
+
+### `GET /products/:id`
+
+取得單一商品。
+
+- 回傳：`Product`
+- 錯誤：`404 PRODUCT_NOT_FOUND`
+
+### `GET /products`
+
+分頁的商品列表，以 query 參數篩選。沒有任何參數時回傳第 1 頁的一般列表，**不會一次回傳全部商品**。
+
+| 參數         | 說明                                                             |
+| ------------ | ---------------------------------------------------------------- |
+| `q`          | 關鍵字搜尋                                                       |
+| `categoryId` | 分類篩選，包含該分類所有層級的子分類商品                         |
+| `ids`        | 以逗號分隔的商品 ID，最多 50 個。依傳入順序回傳，略過不存在的 ID |
+| `sort`       | `relevance`、`price-asc`、`price-desc`、`newest`                 |
+| `page`       | 頁碼，預設 1                                                     |
+| `pageSize`   | 每頁筆數，預設 20                                                |
+
+- 回傳：`Page<Product>`
+- 錯誤：`400 VALIDATION_FAILED`（參數不合法，例如 `ids` 超過 50 個）
+
+`ids` 與其他篩選條件同時使用時的行為待定。
+
+### `GET /products/recommendations`
+
+首頁推薦商品牆。
+
+| 參數     | 說明     |
+| -------- | -------- |
+| `offset` | 起始位置 |
+| `limit`  | 筆數     |
+
+- 回傳：`{ items: Product[]; total: number }`
+
+## 分類
+
+### `GET /categories`
+
+取得所有分類，以扁平陣列回傳。前端需要樹狀結構時自行組成。詳見 [ADR 0009](decisions/0009-flat-category-list.md)。
+
+- 回傳：`Category[]`
+
+### `GET /categories/:id`
+
+取得單一分類。
+
+- 回傳：`Category`
+- 錯誤：`404 CATEGORY_NOT_FOUND`
+
+## 購物車
+
+以 httpOnly cookie 辨識訪客，網址中不帶購物車 ID。詳見 [ADR 0006](decisions/0006-cart-identified-by-httponly-cookie.md)。
+
+修改購物車的 API 皆回傳**更新後的整個購物車**，前端不需要再查詢一次。
+
+購物車何時建立、cookie 的詳細設定，於階段 4 決定。
+
+### `GET /cart`
+
+取得目前訪客的購物車。
+
+- 回傳：`Cart`
+
+### `POST /cart/items`
+
+加入商品。同一 sku 已在購物車中時，累加數量。
+
+- Body：`{ productId: string; sku: string; quantity: number }`
+- 回傳：`Cart`
+- 錯誤：`404 PRODUCT_NOT_FOUND`、`409 INSUFFICIENT_STOCK`、`400 VALIDATION_FAILED`
+
+### `PATCH /cart/items/:sku`
+
+修改品項數量。
+
+- Body：`{ quantity: number }`
+- 回傳：`Cart`
+- 錯誤：`404 CART_ITEM_NOT_FOUND`、`409 INSUFFICIENT_STOCK`、`400 VALIDATION_FAILED`
+
+### `DELETE /cart/items/:sku`
+
+移除品項。
+
+- 回傳：`Cart`
+- 錯誤：`404 CART_ITEM_NOT_FOUND`
+
+## 其他
+
+### `GET /home`
+
+取得首頁區塊設定。
+
+- 回傳：首頁區塊陣列。前端會有 getHomeLayout 的 method，詳細內容待定。
+
+### `POST /logs`
+
+接收前端的錯誤與行為紀錄。
+
+- Body：待定，於階段 6 設計。
