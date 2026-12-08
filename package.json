@@ -3,8 +3,11 @@
     "version": "1.0.0",
     "description": "",
     "scripts": {
+        "postinstall": "npm run build:types",
         "dev:web": "npm run start -w web",
-        "dev:api": "npm run start:dev -w api"
+        "dev:api": "npm run start:dev -w api",
+        "build:types": "npm run build -w @shoply/shared-types",
+        "dev:types": "npm run dev -w @shoply/shared-types"
     },
     "keywords": [],
     "author": "",
