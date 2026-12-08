@@ -1,8 +1,8 @@
 export interface Page<T> {
-    items: T[];
-    total: number;
-    page: number;
-    pageSize: number;
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 /**
@@ -16,19 +16,14 @@ export interface Page<T> {
     }
  */
 export interface ErrorResponse {
-    statusCode: number;
-    code: string;
-    message: string;
-    details?: Record<string, unknown>;
-    requestId: string;
+  statusCode: number;
+  code: string;
+  message: string;
+  details?: Record<string, unknown>;
+  requestId: string;
 }
 
-export const SORT_OPTIONS = [
-    "relevance",
-    "price-asc",
-    "price-desc",
-    "newest",
-] as const;
+export const SORT_OPTIONS = ['relevance', 'price-asc', 'price-desc', 'newest'] as const;
 
 /** 把 SORT_OPTIONS 裡的所有值轉換成 union type */
 export type SortOption = (typeof SORT_OPTIONS)[number];

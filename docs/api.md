@@ -14,10 +14,10 @@
 
 ```ts
 interface Page<T> {
-    items: T[];
-    total: number; // 符合條件的總筆數
-    page: number; // 從 1 開始
-    pageSize: number;
+  items: T[];
+  total: number; // 符合條件的總筆數
+  page: number; // 從 1 開始
+  pageSize: number;
 }
 ```
 
@@ -29,11 +29,11 @@ interface Page<T> {
 
 ```ts
 interface ErrorResponse {
-    statusCode: number;
-    code: string; // 固定的錯誤代碼，前端以此判斷錯誤種類
-    message: string; // 一律為字串，給開發者看的說明
-    details?: Record<string, unknown>; // 依錯誤種類附上前端需要的資料
-    requestId: string; // 對應後端 log 的追蹤編號
+  statusCode: number;
+  code: string; // 固定的錯誤代碼，前端以此判斷錯誤種類
+  message: string; // 一律為字串，給開發者看的說明
+  details?: Record<string, unknown>; // 依錯誤種類附上前端需要的資料
+  requestId: string; // 對應後端 log 的追蹤編號
 }
 ```
 
@@ -41,11 +41,11 @@ interface ErrorResponse {
 
 ```json
 {
-    "statusCode": 409,
-    "code": "INSUFFICIENT_STOCK",
-    "message": "Insufficient stock",
-    "details": { "sku": "p001-black", "available": 3 },
-    "requestId": "a1b2c3"
+  "statusCode": 409,
+  "code": "INSUFFICIENT_STOCK",
+  "message": "Insufficient stock",
+  "details": { "sku": "p001-black", "available": 3 },
+  "requestId": "a1b2c3"
 }
 ```
 

@@ -23,11 +23,11 @@ NestJS 預設的錯誤回應為：
 
 ```ts
 interface ErrorResponse {
-    statusCode: number;
-    code: string; // 固定的錯誤代碼，例如 INSUFFICIENT_STOCK
-    message: string; // 一律為字串
-    details?: Record<string, unknown>; // 依錯誤種類附上的資料
-    requestId: string; // 對應後端 log 的追蹤編號
+  statusCode: number;
+  code: string; // 固定的錯誤代碼，例如 INSUFFICIENT_STOCK
+  message: string; // 一律為字串
+  details?: Record<string, unknown>; // 依錯誤種類附上的資料
+  requestId: string; // 對應後端 log 的追蹤編號
 }
 ```
 

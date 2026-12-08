@@ -1,10 +1,10 @@
 export interface Category {
-    id: string;
-    name: string;
-    /** null if it's a root category */
-    parentId: string | null;
-    /** IDs of all ancestor categories, ordered from root to immediate parent */
-    ancestors: string[];
+  id: string;
+  name: string;
+  /** null if it's a root category */
+  parentId: string | null;
+  /** IDs of all ancestor categories, ordered from root to immediate parent */
+  ancestors: string[];
 }
 
 /**

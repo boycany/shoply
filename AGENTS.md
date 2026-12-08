@@ -6,7 +6,7 @@ Guidance for AI agents working in this repository.
 
 Shoply is a mock e-commerce site for a fictional brand, built as a learning and
 portfolio project. The developer is a frontend (Angular) engineer learning backend
-development through it, so explaining *why* matters as much as producing code.
+development through it, so explaining _why_ matters as much as producing code.
 
 Design documents live in `docs/` (written in Traditional Chinese). Read the relevant
 one before designing or implementing anything:
@@ -38,16 +38,16 @@ The human in this repo is referred to as "the developer".
 Run everything from the repository root. Start agents from the root too:
 `.mcp.json` uses paths relative to it.
 
-| Command | Purpose |
-|---|---|
-| `npm install` | Install all workspaces; also builds `shared-types` (postinstall) |
-| `npm run dev:web` | Angular dev server at http://localhost:4200 |
-| `npm run dev:api` | NestJS in watch mode at http://localhost:3000 |
-| `npm run dev:types` | Rebuild `shared-types` on save |
-| `npm run build:types` | Build `shared-types` once |
-| `npm test -w api` | API unit tests |
-| `npm run test:e2e -w api` | API e2e tests |
-| `npm test -w web` | Web unit tests |
+| Command                   | Purpose                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `npm install`             | Install all workspaces; also builds `shared-types` (postinstall) |
+| `npm run dev:web`         | Angular dev server at http://localhost:4200                      |
+| `npm run dev:api`         | NestJS in watch mode at http://localhost:3000                    |
+| `npm run dev:types`       | Rebuild `shared-types` on save                                   |
+| `npm run build:types`     | Build `shared-types` once                                        |
+| `npm test -w api`         | API unit tests                                                   |
+| `npm run test:e2e -w api` | API e2e tests                                                    |
+| `npm test -w web`         | Web unit tests                                                   |
 
 `-w <name>` runs a script in one workspace. To add a dependency, run
 `npm install <pkg> -w <workspace>` from the root. Never run `npm install` inside a
