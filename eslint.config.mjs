@@ -7,6 +7,20 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// Repository boundaries, enforced with no-restricted-imports.
+// For the same rule, a later config block replaces an earlier one instead of merging,
+// so each app's block lists the shared patterns together with its own.
+const sharedTypesImportPatterns = [
+  {
+    regex: 'packages/shared-types',
+    message: 'Import from "@shoply/shared-types", not from its source path.',
+  },
+  {
+    regex: '^@shoply/shared-types/.+',
+    message: 'Import from "@shoply/shared-types" itself; its subpaths are not exported.',
+  },
+];
+
 export default defineConfig(
   // Generated output and third-party agent skills are never linted.
   globalIgnores(['**/dist/', '**/coverage/', '**/.angular/', '**/.agents/', '**/.claude/']),
@@ -68,6 +82,65 @@ export default defineConfig(
     files: ['apps/api/**/*.ts', '**/*.{js,mjs,cjs}'],
     languageOptions: {
       globals: { ...globals.node },
+    },
+  },
+
+  // shared-types is the contract both apps rely on, so it depends on nothing.
+  {
+    files: ['packages/shared-types/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!\\.)',
+              message:
+                'shared-types must stay dependency-free: import only its own files (paths starting with ".").',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // The web app may share code with the API only through shared-types.
+  {
+    files: ['apps/web/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...sharedTypesImportPatterns,
+            {
+              regex: '(^|/)api/src(/|$)|^api(/|$)',
+              message:
+                'The web app must not import API code. Share types through @shoply/shared-types.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // The API may share code with the web app only through shared-types.
+  {
+    files: ['apps/api/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...sharedTypesImportPatterns,
+            {
+              regex: '(^|/)web/src(/|$)|^web(/|$)',
+              message:
+                'The API must not import web app code. Share types through @shoply/shared-types.',
+            },
+          ],
+        },
+      ],
     },
   },
 
