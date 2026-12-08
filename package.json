@@ -9,7 +9,9 @@
     "build:types": "npm run build -w @shoply/shared-types",
     "dev:types": "npm run dev -w @shoply/shared-types",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "keywords": [],
   "author": "",
