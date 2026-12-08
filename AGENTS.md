@@ -48,6 +48,10 @@ Run everything from the repository root. Start agents from the root too:
 | `npm test -w api`         | API unit tests                                                   |
 | `npm run test:e2e -w api` | API e2e tests                                                    |
 | `npm test -w web`         | Web unit tests                                                   |
+| `npm run lint`            | ESLint for the whole repo                                        |
+| `npm run lint:fix`        | ESLint with auto-fix                                             |
+| `npm run format`          | Prettier: format the whole repo                                  |
+| `npm run format:check`    | Prettier: check only, no changes                                 |
 
 `-w <name>` runs a script in one workspace. To add a dependency, run
 `npm install <pkg> -w <workspace>` from the root. Never run `npm install` inside a
@@ -69,6 +73,9 @@ docs/                   Plan, data model, API spec, ADRs
   types. Do not make an API type extend a database type: internal fields would leak
   into the API.
 - Keep tools used by several workspaces (e.g. Vitest) on the same version.
+- Import boundaries are enforced by ESLint (`no-restricted-imports` in
+  `eslint.config.mjs`): shared-types depends on nothing, and the apps reach each
+  other only through `@shoply/shared-types`.
 
 ## API and data conventions
 
@@ -101,7 +108,9 @@ These are decided. Changing one requires updating the docs and an ADR.
 - Tests and build pass for every workspace the change touches.
 - If `shared-types` changed, it builds and both apps still compile against it.
 - Docs are updated when a design decision changed.
-- Linting: to be decided (web uses ESLint, api uses oxlint).
+- `npm run lint` and `npm run format:check` pass.
+- A pre-commit hook (husky + lint-staged) runs ESLint and Prettier on staged files.
+  Never bypass it with `--no-verify`.
 
 ## Commits
 
