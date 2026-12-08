@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "prepare": "husky",
     "postinstall": "npm run build:types",
     "dev:web": "npm run start -w web",
     "dev:api": "npm run start:dev -w api",
@@ -27,7 +28,16 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.1",
     "typescript-eslint": "^8.75.0"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs,html}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,md,scss,css}": "prettier --write"
   }
 }
