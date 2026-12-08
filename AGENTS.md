@@ -1,0 +1,109 @@
+# AGENTS.md
+
+Guidance for AI agents working in this repository.
+
+## Project overview
+
+Shoply is a mock e-commerce site for a fictional brand, built as a learning and
+portfolio project. The developer is a frontend (Angular) engineer learning backend
+development through it, so explaining *why* matters as much as producing code.
+
+Design documents live in `docs/` (written in Traditional Chinese). Read the relevant
+one before designing or implementing anything:
+
+- `docs/plan.md`: scope, roadmap, current stage
+- `docs/data-model.md`: MongoDB collections and modeling decisions
+- `docs/api.md`: endpoints, pagination and error formats
+- `docs/decisions/`: architecture decision records (ADRs)
+
+## How agents work here
+
+The human in this repo is referred to as "the developer".
+
+- **Teaching mode is the default.** The developer writes the code. Explain concepts
+  and trade-offs, and review the developer's code. Do not edit files unless asked.
+- **When the developer asks you to write code:**
+  1. Propose first: list the files you will add or change, what changes in each and
+     why, and how the result will be verified.
+  2. Keep each step to one small topic. If a request is larger, split it into steps.
+  3. Wait for the developer to reply "ok go" before editing. If the developer asks
+     for changes to the plan, revise it and confirm again.
+  4. When done, report what changed and the verification results.
+- **The developer commits.** Never commit or push.
+- The developer's earlier project `mocking-momoshop` may be used as a frontend
+  reference. Treat it as read-only.
+
+## Commands
+
+Run everything from the repository root. Start agents from the root too:
+`.mcp.json` uses paths relative to it.
+
+| Command | Purpose |
+|---|---|
+| `npm install` | Install all workspaces; also builds `shared-types` (postinstall) |
+| `npm run dev:web` | Angular dev server at http://localhost:4200 |
+| `npm run dev:api` | NestJS in watch mode at http://localhost:3000 |
+| `npm run dev:types` | Rebuild `shared-types` on save |
+| `npm run build:types` | Build `shared-types` once |
+| `npm test -w api` | API unit tests |
+| `npm run test:e2e -w api` | API e2e tests |
+| `npm test -w web` | Web unit tests |
+
+`-w <name>` runs a script in one workspace. To add a dependency, run
+`npm install <pkg> -w <workspace>` from the root. Never run `npm install` inside a
+workspace folder: it creates a second lockfile.
+
+## Repository structure
+
+```
+apps/web/               Angular 22 frontend
+apps/api/               NestJS 12 backend (see apps/api/AGENTS.md)
+packages/shared-types/  API contract shared by web and api
+docs/                   Plan, data model, API spec, ADRs
+```
+
+- **`shared-types` holds the API contract only**: the shapes that cross HTTP. No
+  database documents, and no imports from Angular or NestJS. After changing it,
+  rebuild it (`build:types`). Its `dist/` is not committed.
+- **Database documents live in `apps/api`.** Map them explicitly to the shared
+  types. Do not make an API type extend a database type: internal fields would leak
+  into the API.
+- Keep tools used by several workspaces (e.g. Vitest) on the same version.
+
+## API and data conventions
+
+These are decided. Changing one requires updating the docs and an ADR.
+
+- Responses use `id`, never MongoDB's `_id`. The backend converts at its boundary;
+  the frontend never does.
+- Errors always use `ErrorResponse` (`statusCode`, `code`, `message`, `details`,
+  `requestId`). Paginated lists use `Page<T>`.
+- Dates in API types are ISO strings, not `Date`.
+- Variant `options` keys are English (`color`, `capacity`); values are display text
+  in Traditional Chinese.
+- A SKU is globally unique and stable. Never derive it from display labels.
+- The cart is identified by an httpOnly cookie. Never put the cart id in a URL, a
+  request body or a response.
+- Cart amounts always use the product's current price. `priceWhenAdded` is for
+  showing price-change notices only, never for totals.
+- Before implementing an endpoint, check `docs/api.md`. If the implementation has to
+  differ, update the doc and the related ADR in the same change.
+
+## Language
+
+- Documentation: Traditional Chinese.
+- Code and commit messages: English.
+- User-facing text (UI copy, product data, option values): Traditional Chinese.
+- Comments: Chinese or English, whichever is clearer to the developer.
+
+## Definition of done
+
+- Tests and build pass for every workspace the change touches.
+- If `shared-types` changed, it builds and both apps still compile against it.
+- Docs are updated when a design decision changed.
+- Linting: to be decided (web uses ESLint, api uses oxlint).
+
+## Commits
+
+Conventional Commits, one topic per commit. Common scopes: `web`, `api`,
+`shared-types`, `docs`.
