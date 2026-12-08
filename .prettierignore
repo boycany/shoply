@@ -1,0 +1,10 @@
+# Generated output
+dist/
+coverage/
+.angular/
+package-lock.json
+
+# Third-party agent skills, installed and updated by their own tools
+.agents/
+**/.claude/skills/
+skills-lock.json

@@ -7,7 +7,9 @@
         "dev:web": "npm run start -w web",
         "dev:api": "npm run start:dev -w api",
         "build:types": "npm run build -w @shoply/shared-types",
-        "dev:types": "npm run dev -w @shoply/shared-types"
+        "dev:types": "npm run dev -w @shoply/shared-types",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
     },
     "keywords": [],
     "author": "",
@@ -16,5 +18,8 @@
     "workspaces": [
         "apps/*",
         "packages/*"
-    ]
+    ],
+    "devDependencies": {
+        "prettier": "^3.10.1"
+    }
 }
