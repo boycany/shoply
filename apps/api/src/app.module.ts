@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { CategoriesModule } from './categories/categories.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { AppService } from './app.service.js';
         serverSelectionTimeoutMS: 5000,
       }),
     }),
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
