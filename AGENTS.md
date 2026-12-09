@@ -38,6 +38,17 @@ The human in this repo is referred to as "the developer".
 Run everything from the repository root. Start agents from the root too:
 `.mcp.json` uses paths relative to it.
 
+### First-time setup
+
+1. Copy `.env.example` → `.env` and `apps/api/.env.example` → `apps/api/.env`,
+   then replace the password placeholder with the same password in both.
+   Only the developer edits `.env` files; agents never create them or write
+   credentials anywhere else.
+2. `docker compose up -d` to start MongoDB.
+3. `npm install` (also builds `shared-types`).
+
+### Everyday commands
+
 | Command                   | Purpose                                                          |
 | ------------------------- | ---------------------------------------------------------------- |
 | `npm install`             | Install all workspaces; also builds `shared-types` (postinstall) |
@@ -46,12 +57,15 @@ Run everything from the repository root. Start agents from the root too:
 | `npm run dev:types`       | Rebuild `shared-types` on save                                   |
 | `npm run build:types`     | Build `shared-types` once                                        |
 | `npm test -w api`         | API unit tests                                                   |
-| `npm run test:e2e -w api` | API e2e tests                                                    |
+| `npm run test:e2e -w api` | API e2e tests (needs MongoDB running and `apps/api/.env`)        |
 | `npm test -w web`         | Web unit tests                                                   |
 | `npm run lint`            | ESLint for the whole repo                                        |
 | `npm run lint:fix`        | ESLint with auto-fix                                             |
 | `npm run format`          | Prettier: format the whole repo                                  |
 | `npm run format:check`    | Prettier: check only, no changes                                 |
+| `docker compose up -d`    | Start local MongoDB (data persists in a Docker volume)           |
+| `docker compose stop`     | Stop MongoDB, keeping the container and data                     |
+| `docker compose ps`       | Check whether MongoDB is running                                 |
 
 `-w <name>` runs a script in one workspace. To add a dependency, run
 `npm install <pkg> -w <workspace>` from the root. Never run `npm install` inside a
