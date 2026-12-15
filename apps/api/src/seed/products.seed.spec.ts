@@ -1,0 +1,112 @@
+import { buildCategories } from './categories.seed.js';
+import { buildProducts, ProductSeed, VariantSeed } from './products.seed.js';
+
+const CATEGORY_IDS = new Set(['c-test']);
+
+function productSeed(overrides: Partial<ProductSeed> = {}): ProductSeed {
+  return {
+    id: 'p100',
+    name: 'Test product',
+    brand: 'Test',
+    description: 'A product for tests.',
+    categoryId: 'c-test',
+    price: 100,
+    variants: [{ sku: 'p100-a', options: { color: '黑色' }, stock: 1 }],
+    rating: 4,
+    reviewCount: 1,
+    soldCount: 1,
+    createdAt: '2026-12-01T10:00:00Z',
+    ...overrides,
+  };
+}
+
+function variant(sku: string): VariantSeed {
+  return { sku, options: { color: '黑色' }, stock: 1 };
+}
+
+describe('buildProducts', () => {
+  describe('with the real seed data', () => {
+    const realCategoryIds = new Set(buildCategories().map((category) => category._id));
+
+    it('builds without throwing', () => {
+      expect(() => buildProducts(realCategoryIds)).not.toThrow();
+    });
+
+    it('prefixes every SKU with its product id', () => {
+      for (const product of buildProducts(realCategoryIds)) {
+        for (const { sku } of product.variants) {
+          expect(sku.startsWith(`${product._id}-`), sku).toBe(true);
+        }
+      }
+    });
+  });
+
+  describe('converting a seed into an entity', () => {
+    const [product] = buildProducts(CATEGORY_IDS, [productSeed()]);
+
+    it('renames id to _id', () => {
+      expect(product._id).toBe('p100');
+    });
+
+    it('fills missing optional fields with null or an empty array', () => {
+      expect(product.promoText).toBeNull();
+      expect(product.originalPrice).toBeNull();
+      expect(product.tags).toEqual([]);
+    });
+
+    it('converts variant options into a Map', () => {
+      expect(product.variants[0].options).toBeInstanceOf(Map);
+      expect(product.variants[0].options.get('color')).toBe('黑色');
+    });
+
+    it('converts createdAt into a Date', () => {
+      expect(product.createdAt).toBeInstanceOf(Date);
+      expect(product.createdAt.toISOString()).toBe('2026-12-01T10:00:00.000Z');
+    });
+
+    it('generates three images', () => {
+      expect(product.images).toHaveLength(3);
+    });
+  });
+
+  describe('rejecting invalid seeds', () => {
+    it('throws when the category does not exist', () => {
+      const seeds = [productSeed({ categoryId: 'c-missing' })];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/unknown category/);
+    });
+
+    it('throws when two products share a SKU', () => {
+      const seeds = [
+        productSeed({ id: 'p100', variants: [variant('dup')] }),
+        productSeed({ id: 'p101', variants: [variant('dup')] }),
+      ];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/duplicate SKU/);
+    });
+
+    it('throws when one product repeats a SKU', () => {
+      const seeds = [productSeed({ variants: [variant('p100-a'), variant('p100-a')] })];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/duplicate SKU/);
+    });
+
+    it('throws when a product has no variants', () => {
+      const seeds = [productSeed({ variants: [] })];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/at least one variant/);
+    });
+
+    it('throws when createdAt has no time zone', () => {
+      const seeds = [productSeed({ createdAt: '2026-12-01T10:00:00' })];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/invalid createdAt/);
+    });
+
+    it('throws when createdAt is not a valid date', () => {
+      const seeds = [productSeed({ createdAt: '2026-13-45T10:00:00Z' })];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/invalid createdAt/);
+    });
+  });
+});

@@ -1,13 +1,13 @@
 import { ProductEntity } from '../products/schemas/product.schema.js';
 
-interface VariantSeed {
+export interface VariantSeed {
   sku: string;
   options: Record<string, string>;
   price?: number;
   stock: number;
 }
 
-interface ProductSeed {
+export interface ProductSeed {
   id: string;
   name: string;
   brand: string;
@@ -201,10 +201,13 @@ const PRODUCT_SEEDS: ProductSeed[] = [
 /** ISO 字串結尾必須帶時區：`Z` 或 `+08:00` 這類格式 */
 const TIMEZONE_SUFFIX = /(Z|[+-]\d{2}:\d{2})$/;
 
-export function buildProducts(categoryIds: Set<string>): ProductEntity[] {
+export function buildProducts(
+  categoryIds: Set<string>,
+  seeds: ProductSeed[] = PRODUCT_SEEDS,
+): ProductEntity[] {
   const seenSkus = new Set<string>();
 
-  return PRODUCT_SEEDS.map((seed) => {
+  return seeds.map((seed) => {
     validateProduct(seed, categoryIds, seenSkus);
     return toProductEntity(seed);
   });
