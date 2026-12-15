@@ -11,7 +11,7 @@ const CATEGORY_SEEDS: CategorySeed[] = [
   { id: 'c-phone', name: '手機與平板', parentId: 'c-3c' },
   { id: 'c-smartphone', name: '智慧型手機', parentId: 'c-phone' },
   { id: 'c-tablet', name: '平板電腦', parentId: 'c-phone' },
-  { id: 'c-avv', name: '影音設備', parentId: 'c-3c' },
+  { id: 'c-av', name: '影音設備', parentId: 'c-3c' },
   { id: 'c-earphone', name: '耳機', parentId: 'c-av' },
   { id: 'c-speaker', name: '喇叭', parentId: 'c-av' },
 
