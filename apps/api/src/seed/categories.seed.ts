@@ -1,6 +1,6 @@
 import { CategoryEntity } from '../categories/schemas/category.schema.js';
 
-interface CategorySeed {
+export interface CategorySeed {
   id: string;
   name: string;
   parentId: string | null;
@@ -52,9 +52,9 @@ function findAncestors(seed: CategorySeed, seedsById: Map<string, CategorySeed>)
   return ancestors;
 }
 
-export function buildCategories(): CategoryEntity[] {
-  const seedsById = new Map(CATEGORY_SEEDS.map((seed) => [seed.id, seed]));
-  return CATEGORY_SEEDS.map((seed) => ({
+export function buildCategories(seeds: CategorySeed[] = CATEGORY_SEEDS): CategoryEntity[] {
+  const seedsById = new Map(seeds.map((seed) => [seed.id, seed]));
+  return seeds.map((seed) => ({
     _id: seed.id,
     name: seed.name,
     parentId: seed.parentId,
