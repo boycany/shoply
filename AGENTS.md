@@ -49,23 +49,23 @@ Run everything from the repository root. Start agents from the root too:
 
 ### Everyday commands
 
-| Command                   | Purpose                                                          |
-| ------------------------- | ---------------------------------------------------------------- |
-| `npm install`             | Install all workspaces; also builds `shared-types` (postinstall) |
-| `npm run dev:web`         | Angular dev server at http://localhost:4200                      |
-| `npm run dev:api`         | NestJS in watch mode at http://localhost:3000                    |
-| `npm run dev:types`       | Rebuild `shared-types` on save                                   |
-| `npm run build:types`     | Build `shared-types` once                                        |
-| `npm test -w api`         | API unit tests                                                   |
-| `npm run test:e2e -w api` | API e2e tests (needs MongoDB running and `apps/api/.env`)        |
-| `npm test -w web`         | Web unit tests                                                   |
-| `npm run lint`            | ESLint for the whole repo                                        |
-| `npm run lint:fix`        | ESLint with auto-fix                                             |
-| `npm run format`          | Prettier: format the whole repo                                  |
-| `npm run format:check`    | Prettier: check only, no changes                                 |
-| `docker compose up -d`    | Start local MongoDB (data persists in a Docker volume)           |
-| `docker compose stop`     | Stop MongoDB, keeping the container and data                     |
-| `docker compose ps`       | Check whether MongoDB is running                                 |
+| Command                   | Purpose                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `npm install`             | Install all workspaces; also builds `shared-types` (postinstall)                    |
+| `npm run dev:web`         | Angular dev server at http://localhost:4200; `/api` requests are proxied to the API |
+| `npm run dev:api`         | NestJS in watch mode at http://localhost:3000/api                                   |
+| `npm run dev:types`       | Rebuild `shared-types` on save                                                      |
+| `npm run build:types`     | Build `shared-types` once                                                           |
+| `npm test -w api`         | API unit tests                                                                      |
+| `npm run test:e2e -w api` | API e2e tests (needs MongoDB running and `apps/api/.env`)                           |
+| `npm test -w web`         | Web unit tests                                                                      |
+| `npm run lint`            | ESLint for the whole repo                                                           |
+| `npm run lint:fix`        | ESLint with auto-fix                                                                |
+| `npm run format`          | Prettier: format the whole repo                                                     |
+| `npm run format:check`    | Prettier: check only, no changes                                                    |
+| `docker compose up -d`    | Start local MongoDB (data persists in a Docker volume)                              |
+| `docker compose stop`     | Stop MongoDB, keeping the container and data                                        |
+| `docker compose ps`       | Check whether MongoDB is running                                                    |
 
 `-w <name>` runs a script in one workspace. To add a dependency, run
 `npm install <pkg> -w <workspace>` from the root. Never run `npm install` inside a

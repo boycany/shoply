@@ -4,6 +4,10 @@
 
 ## 共通規則
 
+### 路徑前綴
+
+所有 API 都在 `/api` 底下，例如 `GET /api/categories`。本文件以下列出的路徑省略這個前綴。詳見 [ADR 0011](decisions/0011-api-prefix-and-dev-proxy.md)。
+
 ### 欄位命名
 
 回傳資料一律使用 `id`，不外洩 MongoDB 的 `_id`。前端也只使用 `id` 呼叫 API，轉換由後端負責。詳見 [ADR 0007](decisions/0007-expose-id-not-mongo-id.md)。

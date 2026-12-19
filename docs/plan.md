@@ -17,8 +17,10 @@ Shoply 是一個虛構品牌的電商網站，有兩個目的：
 | Repo 結構  | npm workspaces monorepo                                     |
 | 測試       | Vitest（前後端統一）                                        |
 | 程式碼品質 | ESLint + Prettier，commit 前以 husky + lint-staged 自動檢查 |
+| 前端樣式   | Tailwind CSS                                                |
+| 視覺設計   | Avion 設計稿（Figma 免費 UI Kit）                           |
 
-選型理由見 [ADR 0001](decisions/0001-nestjs-and-mongodb.md)、[ADR 0002](decisions/0002-npm-workspaces-monorepo.md) 與 [ADR 0010](decisions/0010-eslint-for-all-workspaces.md)。
+選型理由見 [ADR 0001](decisions/0001-nestjs-and-mongodb.md)、[ADR 0002](decisions/0002-npm-workspaces-monorepo.md) 、[ADR 0010](decisions/0010-eslint-for-all-workspaces.md) 與 [ADR 0013](decisions/0013-avion-design-with-tailwind.md)。
 
 ## 協作方式
 
