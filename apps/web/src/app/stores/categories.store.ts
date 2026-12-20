@@ -11,11 +11,15 @@ import { buildCategoryTree } from './category-tree';
  */
 export const CategoriesStore = signalStore(
   { providedIn: 'root' },
-  withProps(() => ({
-    _categoriesResource: rxResource({
-      stream: () => inject(CategoriesApi).getCategories(),
-    }),
-  })),
+  withProps(() => {
+    const categoriesApi = inject(CategoriesApi);
+
+    return {
+      _categoriesResource: rxResource({
+        stream: () => categoriesApi.getCategories(),
+      }),
+    };
+  }),
   withComputed(({ _categoriesResource }) => ({
     /** Flat list; empty while loading or after an error. */
     categories: computed(() => (_categoriesResource.hasValue() ? _categoriesResource.value() : [])),
