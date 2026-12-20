@@ -29,7 +29,8 @@ The human in this repo is referred to as "the developer".
   3. Wait for the developer to reply "ok go" before editing. If the developer asks
      for changes to the plan, revise it and confirm again.
   4. When done, report what changed and the verification results.
-- **The developer commits.** Never commit or push.
+- **The developer commits by default.** Commit only when the developer asks you to,
+  and never push.
 - The developer's earlier project `mocking-momoshop` may be used as a frontend
   reference. Treat it as read-only.
 
@@ -90,6 +91,42 @@ docs/                   Plan, data model, API spec, ADRs
 - Import boundaries are enforced by ESLint (`no-restricted-imports` in
   `eslint.config.mjs`): shared-types depends on nothing, and the apps reach each
   other only through `@shoply/shared-types`.
+
+## Frontend structure and state (`apps/web`)
+
+```
+src/app/
+  core/          App-wide pieces used once (e.g. layout/header)
+  data-access/   HTTP API classes, one per backend module; they hold no state
+  stores/        App-wide stores: data shared by several pages
+  shared/ui/     Reusable presentational components (e.g. icons)
+```
+
+Dependencies point one way: components → stores → data-access. `data-access` never
+imports stores or components.
+
+- **Every store is an `@ngrx/signals` `signalStore`.** Do not write stores as plain
+  services.
+- **Choose the scope by who owns the state:**
+  - Data shared across pages: `{ providedIn: 'root' }`, in `stores/`
+    (e.g. `CategoriesStore`).
+  - UI state of one page or component: a store listed in that component's
+    `providers`, kept next to the component (e.g.
+    `core/layout/header/category-menu.store.ts`). It is created and destroyed with
+    the component.
+- **Whenever a page or component needs state, weigh moving it into a store** to
+  separate the template from the state logic, and present the pros and cons to the
+  developer before deciding. A single simple flag can stay a signal in the
+  component; rules such as delays, cancellation or several triggers usually belong
+  in a store.
+- **Stores never touch the DOM** (`ElementRef`, `document`). Components handle DOM
+  events and DOM lookups, then call store methods.
+- Members starting with `_` are private to a `signalStore`.
+- Call `inject()` only in an injection context, such as the factory of `withProps`
+  or `withMethods`. Never call it inside a resource `stream`/`loader` or another
+  callback: it fails at runtime, and a resource swallows the error silently.
+- Reading a resource's `value()` throws while it is in the error state. Check
+  `hasValue()` first.
 
 ## API and data conventions
 
