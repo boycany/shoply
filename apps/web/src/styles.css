@@ -12,6 +12,10 @@
   --color-line: #ebe8f4; /* Border Grey */
   --color-line-dark: #cac6da; /* Border Dark */
 
+  /* Not in the Avion style guide; taken from its components */
+  --color-ink: #22202e; /* Logo */
+  --color-muted: #726e8d; /* Secondary text, nav links */
+
   /* 字級 */
   --text-h1: 2.25rem; /* 36px */
   --text-h1--line-height: 1.4;
