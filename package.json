@@ -40,6 +40,6 @@
       "eslint --fix --no-warn-ignored",
       "prettier --write"
     ],
-    "*.{json,md,scss,css}": "prettier --write"
+    "*.{json,md,css}": "prettier --write"
   }
 }
