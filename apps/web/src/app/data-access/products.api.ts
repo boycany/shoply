@@ -1,0 +1,18 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import type { Product } from '@shoply/shared-types';
+
+import { API_BASE } from './api-base';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ProductsApi {
+  private readonly http = inject(HttpClient);
+
+  getProduct(id: string): Observable<Product> {
+    return this.http.get<Product>(`${API_BASE}/products/${encodeURIComponent(id)}`);
+  }
+}
