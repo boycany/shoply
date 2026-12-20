@@ -1,1 +1,35 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'tailwindcss';
+
+@theme {
+  /* 字型：覆寫 Tailwind 預設的 sans，整個網站的預設字型就會是 Satoshi */
+  --font-sans: 'Satoshi', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Clash Display', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+
+  /* 顏色（對應 Avion Style Guide） */
+  --color-primary-dark: #2a254b; /* Dark Primary */
+  --color-primary: #4e4d93; /* Primary */
+  --color-surface: #f9f9f9; /* Light Grey */
+  --color-line: #ebe8f4; /* Border Grey */
+  --color-line-dark: #cac6da; /* Border Dark */
+
+  /* 字級 */
+  --text-h1: 2.25rem; /* 36px */
+  --text-h1--line-height: 1.4;
+  --text-h2: 2rem; /* 32px */
+  --text-h2--line-height: 1.4;
+  --text-h3: 1.5rem; /* 24px */
+  --text-h3--line-height: 1.4;
+  --text-h4: 1.25rem; /* 20px */
+  --text-h4--line-height: 1.4;
+  --text-h5: 1rem; /* 16px */
+  --text-h5--line-height: 1.4;
+  --text-h6: 0.875rem; /* 14px */
+  --text-h6--line-height: 1.4;
+
+  --text-body-lg: 1.125rem; /* 18px */
+  --text-body-lg--line-height: 1.5;
+  --text-body-md: 1rem; /* 16px */
+  --text-body-md--line-height: 1.5;
+  --text-body-sm: 0.875rem; /* 14px */
+  --text-body-sm--line-height: 1.5;
+}
