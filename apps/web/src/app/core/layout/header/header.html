@@ -43,6 +43,7 @@
               <app-category-mega-menu
                 [attr.id]="panelId(category.id)"
                 [category]="category"
+                [animate.enter]="menu.animateOpen() ? 'motion-safe:animate-panel-in' : ''"
                 class="absolute inset-x-7 top-full z-10"
               />
             }

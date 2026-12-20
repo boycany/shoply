@@ -20,7 +20,14 @@ interface MenuIntent {
  * the component handles DOM events and calls these methods.
  */
 export const CategoryMenuStore = signalStore(
-  withState({ expandedCategoryId: null as string | null }),
+  withState({
+    expandedCategoryId: null as string | null,
+    /**
+     * Whether the panel just opened from the closed state. Switching between root categories
+     * replaces the panel without animation, so the panel never flashes empty in between.
+     */
+    animateOpen: false,
+  }),
   withMethods((store) => ({
     /**
      * Every change goes through here. switchMap drops a pending delayed intent as soon as a
@@ -32,7 +39,13 @@ export const CategoryMenuStore = signalStore(
           // Immediate intents apply synchronously; timer(0) would still wait for the next task.
           delayMs === 0 ? of(categoryId) : timer(delayMs).pipe(map(() => categoryId)),
         ),
-        tap((categoryId) => patchState(store, { expandedCategoryId: categoryId })),
+        tap((categoryId) => {
+          const wasClosed = store.expandedCategoryId() === null;
+          patchState(store, {
+            expandedCategoryId: categoryId,
+            animateOpen: wasClosed && categoryId !== null,
+          });
+        }),
       ),
     ),
   })),

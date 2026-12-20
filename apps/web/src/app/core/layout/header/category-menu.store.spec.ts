@@ -117,6 +117,21 @@ describe('CategoryMenuStore', () => {
     expect(store.expandedCategoryId()).toBeNull();
   });
 
+  describe('animateOpen', () => {
+    it('is true when a panel opens from the closed state', () => {
+      store.open('a');
+      expect(store.animateOpen()).toBe(true);
+    });
+
+    it('is false when switching to another root category', () => {
+      store.open('a');
+
+      store.hover('b');
+      expect(store.expandedCategoryId()).toBe('b');
+      expect(store.animateOpen()).toBe(false);
+    });
+  });
+
   it('closes when a navigation starts', async () => {
     store.open('a');
 
