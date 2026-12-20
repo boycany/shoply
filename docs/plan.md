@@ -18,9 +18,10 @@ Shoply 是一個虛構品牌的電商網站，有兩個目的：
 | 測試       | Vitest（前後端統一）                                        |
 | 程式碼品質 | ESLint + Prettier，commit 前以 husky + lint-staged 自動檢查 |
 | 前端樣式   | Tailwind CSS                                                |
+| 前端狀態   | @ngrx/signals（signalStore）                                |
 | 視覺設計   | Avion 設計稿（Figma 免費 UI Kit）                           |
 
-選型理由見 [ADR 0001](decisions/0001-nestjs-and-mongodb.md)、[ADR 0002](decisions/0002-npm-workspaces-monorepo.md) 、[ADR 0010](decisions/0010-eslint-for-all-workspaces.md) 與 [ADR 0013](decisions/0013-avion-design-with-tailwind.md)。
+選型理由見 [ADR 0001](decisions/0001-nestjs-and-mongodb.md)、[ADR 0002](decisions/0002-npm-workspaces-monorepo.md) 、[ADR 0010](decisions/0010-eslint-for-all-workspaces.md) 、[ADR 0013](decisions/0013-avion-design-with-tailwind.md) 與 [ADR 0014](decisions/0014-signal-store-for-all-stores.md)。
 
 ## 協作方式
 
@@ -29,7 +30,8 @@ Shoply 是一個虛構品牌的電商網站，有兩個目的：
   1. Agent 先列出會新增或修改的檔案、每個檔案改什麼與原因，以及驗證方式。
   2. 每次範圍限定在一個小主題，範圍太大時由 Agent 主動拆成幾步。
   3. 開發者回覆「ok go」後，Agent 才動手。開發者也可以要求調整計畫，Agent 修改後再次確認。
-  4. 完成後 Agent 回報改動內容與驗證結果，由開發者 commit。
+  4. 完成後 Agent 回報改動內容與驗證結果。
+- 預設由開發者 commit；開發者要求時才由 Agent commit，Agent 不會 push。
 - 文件以繁體中文撰寫。
 - 程式碼與 commit 訊息使用英文；畫面上需要顯示的文字（例如規格、UI 文案、商品資料）使用繁體中文。
 - 註解中英文皆可，以開發者容易理解為優先。
@@ -56,13 +58,25 @@ Shoply 是一個虛構品牌的電商網站，有兩個目的：
 | ------------------- | ---------------------------------------------------------- | ------ |
 | 0. 規劃             | 0-1 功能範圍、0-2 資料模型、0-3 API 設計、0-4 repo 結構    | 已完成 |
 | 1. 後端基礎         | 後端專案結構、資料庫連線、種子資料、分類 API、單一商品 API | 已完成 |
-| 2. 前後端串接       | 前端以 HTTP 實作呼叫後端 API                               | 未開始 |
+| 2. 前後端串接       | 前端以 HTTP 實作呼叫後端 API                               | 進行中 |
 | 3. 搜尋、排序、分頁 | 由後端查詢，包含索引與分頁設計                             | 未開始 |
 | 4. 購物車           | 後端儲存購物車，以 cookie 辨識訪客                         | 未開始 |
 | 5. 驗證與錯誤處理   | DTO 驗證、統一錯誤格式，前端對應的錯誤畫面                 | 未開始 |
 | 6. 可觀測性         | 結構化 log、request ID、health check，收集前端紀錄         | 未開始 |
 | 7. 測試與 CI        | 後端單元測試與 API 測試，GitHub Actions 品質關卡           | 未開始 |
 | 8. 部署             | Docker Compose，部署到雲端平台                             | 未開始 |
+
+### 階段 2 的小步驟
+
+| 步驟 | 內容                                                                                               | 狀態     |
+| ---- | -------------------------------------------------------------------------------------------------- | -------- |
+| 2-1  | `/api` 前綴與開發用 proxy                                                                          | 已完成   |
+| 2-2  | 前端資料存取層（`CategoriesApi`、`ProductsApi`）                                                   | 已完成   |
+| 2-3  | 版面骨架：Tailwind 與 Avion 主題、header、分類大型選單                                             | 已完成   |
+| 2-4  | 商品詳情頁與規格選擇器                                                                             | 未開始   |
+| 2-5  | 錯誤與載入狀態                                                                                     | 未開始   |
+| 2-6  | 前端測試：每完成一個功能就補上測試，不留到最後                                                     | 持續進行 |
+| 2-7  | 手機版 header：漢堡選單與逐層進入的分類面板（見 [ADR 0015](decisions/0015-category-mega-menu.md)） | 未開始   |
 
 ### 主線完成後的追加階段
 

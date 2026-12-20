@@ -128,6 +128,23 @@ imports stores or components.
 - Reading a resource's `value()` throws while it is in the error state. Check
   `hasValue()` first.
 
+### Frontend tests
+
+- Wait for a resource with `await TestBed.inject(ApplicationRef).whenStable()`.
+  `TestBed.tick()` alone is not enough: the resource receives its result through a
+  Promise, a microtask later.
+- Logic with delays: use `vi.useFakeTimers()` and `vi.advanceTimersByTime()`. Import
+  the delay from the source (e.g. `HOVER_DELAY_MS`) instead of repeating the number.
+  Test both sides of a boundary (one millisecond before, then at the delay), and
+  check that a cancelled action still has not happened later.
+- HTTP: `provideHttpClient()` + `provideHttpClientTesting()`, answer requests with
+  `HttpTestingController`, and call `verify()` in `afterEach`.
+- Component tests check what users and assistive technology see (text, ARIA
+  attributes, focus) rather than internal signals, and fire real DOM events.
+- When a component test is about the component itself, replace the stores it reads
+  with fakes (`{ provide: SomeStore, useValue: ... }`). Store behaviour belongs in the
+  store's own tests.
+
 ## API and data conventions
 
 These are decided. Changing one requires updating the docs and an ADR.
