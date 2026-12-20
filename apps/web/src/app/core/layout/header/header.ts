@@ -1,15 +1,79 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CartIcon } from '../../../shared/ui/icons/cart-icon';
 import { CategoriesStore } from '../../../stores/categories.store';
+import { CategoryMegaMenu } from './category-mega-menu';
+import { CategoryMenuStore } from './category-menu.store';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CartIcon],
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(keydown.escape)': 'closeAndFocusTrigger()',
+  },
+  imports: [RouterLink, CartIcon, CategoryMegaMenu],
+  providers: [CategoryMenuStore],
   selector: 'app-header',
   templateUrl: './header.html',
 })
 export class Header {
   protected readonly categoriesStore = inject(CategoriesStore);
+
+  /** The category navigation together with its open panel. */
+  private readonly menuArea = viewChild.required<ElementRef<HTMLElement>>('menuArea');
+
+  /** Open/close state of the mega menu; this component only translates DOM events. */
+  protected readonly menu = inject(CategoryMenuStore);
+
+  protected triggerId(categoryId: string): string {
+    return `category-trigger-${categoryId}`;
+  }
+
+  protected panelId(categoryId: string): string {
+    return `category-panel-${categoryId}`;
+  }
+
+  /** `detail` is 0 when a button is activated from the keyboard, the click count otherwise. */
+  protected onTriggerClick(categoryId: string, event: MouseEvent): void {
+    if (event.detail === 0) {
+      this.menu.toggle(categoryId);
+    } else {
+      this.menu.open(categoryId);
+    }
+  }
+
+  /** Escape closes the panel and returns focus to the button that opened it. */
+  protected closeAndFocusTrigger(): void {
+    const id = this.menu.expandedCategoryId();
+    if (id === null) {
+      return;
+    }
+
+    this.menu.close();
+    this.menuArea()
+      .nativeElement.querySelector<HTMLButtonElement>(`#${this.triggerId(id)}`)
+      ?.focus();
+  }
+
+  protected onDocumentClick(event: MouseEvent): void {
+    if (this.menu.expandedCategoryId() === null) {
+      return;
+    }
+
+    if (!this.menuArea().nativeElement.contains(event.target as Node)) {
+      this.menu.close();
+    }
+  }
+
+  /**
+   * Close when keyboard focus moves outside the menu. A null relatedTarget (e.g. clicking blank
+   * space inside the panel) is left to onDocumentClick, which knows where the click landed.
+   */
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !this.menuArea().nativeElement.contains(next)) {
+      this.menu.close();
+    }
+  }
 }

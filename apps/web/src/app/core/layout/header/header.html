@@ -1,4 +1,4 @@
-<header class="bg-white">
+<header class="relative bg-white">
   <!-- Row 1: three equal columns keep the logo centred whatever sits on either side -->
   <div class="mx-7 grid h-[70px] grid-cols-3 items-center border-b border-black/10">
     <div></div>
@@ -12,16 +12,43 @@
     </div>
   </div>
 
-  <!-- Row 2: root categories; each becomes a dropdown trigger in the next step -->
-  <nav aria-label="商品分類" class="py-5">
-    <ul class="flex justify-center gap-11">
-      @for (category of categoriesStore.tree(); track category.id) {
-        <li>
-          <button type="button" class="text-body-md text-muted hover:text-primary-dark">
-            {{ category.name }}
-          </button>
-        </li>
-      }
-    </ul>
-  </nav>
+  <!-- Row 2: root categories, each opening a mega menu panel below -->
+  <!-- Hover opens and closes with a short delay; see CategoryMenuStore -->
+  <div
+    #menuArea
+    (mouseenter)="menu.keepOpen()"
+    (mouseleave)="menu.leave()"
+    (focusout)="onFocusOut($event)"
+  >
+    <nav aria-label="商品分類" class="py-5">
+      <ul class="flex justify-center gap-11">
+        @for (category of categoriesStore.tree(); track category.id) {
+          @let isExpanded = menu.expandedCategoryId() === category.id;
+          <li (mouseenter)="menu.hover(category.id)">
+            <button
+              type="button"
+              [id]="triggerId(category.id)"
+              [attr.aria-expanded]="isExpanded"
+              [attr.aria-controls]="isExpanded ? panelId(category.id) : null"
+              (click)="onTriggerClick(category.id, $event)"
+              class="text-body-md text-muted hover:text-primary-dark aria-expanded:text-primary-dark"
+            >
+              {{ category.name }}
+            </button>
+
+            @if (isExpanded) {
+              <!-- Right after its button so Tab moves straight into the panel.
+                   Positioned against <header> (the nearest positioned ancestor): inset-x-7 lines it
+                   up with the divider, and it overlays the page instead of pushing it down. -->
+              <app-category-mega-menu
+                [attr.id]="panelId(category.id)"
+                [category]="category"
+                class="absolute inset-x-7 top-full z-10"
+              />
+            }
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
