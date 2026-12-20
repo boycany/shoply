@@ -21,6 +21,28 @@ const sharedTypesImportPatterns = [
   },
 ];
 
+// Everything the web app may not import. Blocks for web subfolders below must spread
+// this again, otherwise their own no-restricted-imports would drop it.
+const webImportPatterns = [
+  ...sharedTypesImportPatterns,
+  {
+    regex: '(^|/)api/src(/|$)|^api(/|$)',
+    message: 'The web app must not import API code. Share types through @shoply/shared-types.',
+  },
+];
+
+// Frontend layering (see "Frontend structure and state" in AGENTS.md):
+// components → stores → data-access. Only relative paths are checked, so packages such
+// as "@angular/core" are never mistaken for the app's core/ folder.
+const noComponentImports = {
+  regex: '^\\.{1,2}/(.*/)?(core|shared|features)(/|$)',
+  message: 'Stores hold state only; they must not import components (core/, shared/, features/).',
+};
+const noStateOrComponentImports = {
+  regex: '^\\.{1,2}/(.*/)?(stores|core|shared|features)(/|$)',
+  message: 'data-access only talks to the backend; it must not import stores or components.',
+};
+
 export default defineConfig(
   // Generated output and third-party agent skills are never linted.
   globalIgnores(['**/dist/', '**/coverage/', '**/.angular/', '**/.agents/', '**/.claude/']),
@@ -111,14 +133,73 @@ export default defineConfig(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            ...sharedTypesImportPatterns,
+          patterns: webImportPatterns,
+        },
+      ],
+    },
+  },
+
+  // data-access/ only talks to the backend.
+  {
+    files: ['apps/web/src/app/data-access/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [...webImportPatterns, noStateOrComponentImports] },
+      ],
+    },
+  },
+
+  // stores/ hold app-wide state and never import components.
+  {
+    files: ['apps/web/src/app/stores/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...webImportPatterns, noComponentImports] }],
+    },
+  },
+
+  // Every store file, in stores/ or next to its component: no components and no DOM.
+  // This block replaces the stores/ one above for *.store.ts files, so it repeats its patterns.
+  {
+    files: ['apps/web/src/**/*.store.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
             {
-              regex: '(^|/)api/src(/|$)|^api(/|$)',
-              message:
-                'The web app must not import API code. Share types through @shoply/shared-types.',
+              name: '@angular/core',
+              importNames: ['ElementRef', 'Renderer2', 'DOCUMENT'],
+              message: 'Stores never touch the DOM. Handle DOM work in the component.',
             },
           ],
+          patterns: [...webImportPatterns, noComponentImports],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'document',
+          message: 'Stores never touch the DOM. Handle DOM work in the component.',
+        },
+        {
+          name: 'window',
+          message: 'Stores never touch the DOM. Handle DOM work in the component.',
+        },
+      ],
+    },
+  },
+
+  // Stores are written with signalStore(). Test doubles in spec files may still be classes.
+  {
+    files: ['apps/web/src/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ClassDeclaration[id.name=/Store$/]',
+          message: 'Write stores with signalStore() from @ngrx/signals, not as classes.',
         },
       ],
     },
