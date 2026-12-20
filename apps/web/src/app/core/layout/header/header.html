@@ -1,6 +1,6 @@
 <header class="relative bg-white">
   <!-- Row 1: three equal columns keep the logo centred whatever sits on either side -->
-  <div class="mx-7 grid h-[70px] grid-cols-3 items-center border-b border-black/10">
+  <div class="mx-7 grid h-[70px] grid-cols-3 items-center">
     <div></div>
 
     <a routerLink="/" class="justify-self-center font-display text-h3 text-ink">Shoply</a>
@@ -20,7 +20,7 @@
     (mouseleave)="menu.leave()"
     (focusout)="onFocusOut($event)"
   >
-    <nav aria-label="商品分類" class="py-5">
+    <nav aria-label="商品分類" class="bg-surface py-5">
       <ul class="flex justify-center gap-11">
         @for (category of categoriesStore.tree(); track category.id) {
           @let isExpanded = menu.expandedCategoryId() === category.id;
@@ -38,13 +38,13 @@
 
             @if (isExpanded) {
               <!-- Right after its button so Tab moves straight into the panel.
-                   Positioned against <header> (the nearest positioned ancestor): inset-x-7 lines it
-                   up with the divider, and it overlays the page instead of pushing it down. -->
+                   Positioned against <header> (the nearest positioned ancestor): it spans the full
+                   width like the grey category bar, and overlays the page instead of pushing it down. -->
               <app-category-mega-menu
                 [attr.id]="panelId(category.id)"
                 [category]="category"
                 [animate.enter]="menu.animateOpen() ? 'motion-safe:animate-panel-in' : ''"
-                class="absolute inset-x-7 top-full z-10"
+                class="absolute inset-x-0 top-full z-10"
               />
             }
           </li>
