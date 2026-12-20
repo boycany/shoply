@@ -1,5 +1,5 @@
 <!-- Same grey as the category bar and no top border, so the two read as one band -->
-<div class="border-b border-black/10 bg-surface py-8">
+<div class="relative border-b border-black/10 bg-surface py-8">
   <!-- Level 2 as columns, level 3 as links under each column -->
   <div class="mx-auto flex max-w-5xl flex-wrap justify-center gap-x-16 gap-y-8 px-7">
     @for (child of category().children; track child.id) {
@@ -37,4 +37,14 @@
       查看全部{{ category().name }} <span aria-hidden="true">→</span>
     </a>
   </div>
+
+  <!-- Last in the DOM so Tab reaches the category links first; shown at the top right -->
+  <button
+    type="button"
+    aria-label="關閉分類選單"
+    (click)="closeRequested.emit()"
+    class="absolute top-6 right-7 p-2 text-muted hover:text-primary-dark"
+  >
+    <app-close-icon />
+  </button>
 </div>

@@ -43,7 +43,7 @@ export class Header {
     }
   }
 
-  /** Escape closes the panel and returns focus to the button that opened it. */
+  /** Escape or the panel's close button: close and return focus to the button that opened it. */
   protected closeAndFocusTrigger(): void {
     const id = this.menu.expandedCategoryId();
     if (id === null) {

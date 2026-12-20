@@ -136,6 +136,27 @@ describe('Header', () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it('has a labelled close button in the panel, after the category links', () => {
+    clickWithMouse(trigger('分類 A'));
+
+    const focusable = Array.from(panel()?.querySelectorAll('a, button') ?? []);
+    const closeButton = focusable.at(-1);
+    expect(closeButton?.tagName).toBe('BUTTON');
+    expect(closeButton?.getAttribute('aria-label')).toBe('關閉分類選單');
+  });
+
+  it('closes from the close button and returns focus to the category button', () => {
+    const button = trigger('分類 A');
+    clickWithMouse(button);
+    const closeButton = panel()?.querySelector<HTMLElement>('button[aria-label="關閉分類選單"]');
+
+    clickWithMouse(closeButton as HTMLElement);
+
+    expect(panel()).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+  });
+
   it('closes when clicking outside the menu', () => {
     clickWithMouse(trigger('分類 A'));
 
