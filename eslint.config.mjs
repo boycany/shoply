@@ -90,6 +90,13 @@ export default defineConfig(
         'error',
         { type: 'attribute', prefix: 'app', style: 'camelCase' },
       ],
+      // Signals: a signal used without calling it, e.g. `if (store.product)`, is always truthy.
+      '@angular-eslint/no-uncalled-signals': 'error',
+      // computed(), linkedSignal(), effect() and resource params that read no signal never re-run.
+      '@angular-eslint/reactive-context-must-read-signal': ['error', { checkResources: true }],
+      // input(), output(), viewChild() and friends instead of the legacy decorators.
+      '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/prefer-output-readonly': 'error',
     },
   },
 
@@ -97,6 +104,10 @@ export default defineConfig(
   {
     files: ['apps/web/**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    rules: {
+      // NgOptimizedImage (ngSrc) for images: sizing, lazy loading and priority hints.
+      '@angular-eslint/template/prefer-ngsrc': 'error',
+    },
   },
 
   // The API and plain config scripts run on Node.js.
@@ -190,7 +201,7 @@ export default defineConfig(
     },
   },
 
-  // Stores are written with signalStore(). Test doubles in spec files may still be classes.
+  // Signal store and resource rules for app code (spec files may still use class test doubles).
   {
     files: ['apps/web/src/**/*.ts'],
     ignores: ['**/*.spec.ts'],
@@ -200,6 +211,14 @@ export default defineConfig(
         {
           selector: 'ClassDeclaration[id.name=/Store$/]',
           message: 'Write stores with signalStore() from @ngrx/signals, not as classes.',
+        },
+        {
+          // A resource runs these callbacks later, outside the injection context: inject() throws
+          // there, and the resource swallows the error into its error state.
+          selector:
+            "Property[key.name=/^(stream|loader|params)$/] CallExpression[callee.name='inject']",
+          message:
+            'Do not call inject() inside a resource callback. Inject in the enclosing factory or field, then use the result.',
         },
       ],
     },

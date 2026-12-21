@@ -126,6 +126,7 @@ imports stores or components.
 - Call `inject()` only in an injection context, such as the factory of `withProps`
   or `withMethods`. Never call it inside a resource `stream`/`loader` or another
   callback: it fails at runtime, and a resource swallows the error silently.
+  ESLint flags `inject()` inside a resource's `stream`, `loader` or `params`.
 - Reading a resource's `value()` throws while it is in the error state. Check
   `hasValue()` first.
 
