@@ -66,6 +66,19 @@ export const ProductDetailStore = signalStore(
     /** The chosen variant's own price if it has one, otherwise the product price. */
     price: computed(() => selectedVariant()?.price ?? product()?.price),
   })),
+  withComputed(({ product, price }) => ({
+    /**
+     * How much cheaper the current price is than the original price; undefined when there is
+     * no original price or it is not higher (e.g. a variant priced above it).
+     */
+    savings: computed(() => {
+      const originalPrice = product()?.originalPrice;
+      const current = price();
+      return originalPrice != null && current !== undefined && originalPrice > current
+        ? originalPrice - current
+        : undefined;
+    }),
+  })),
   withMethods((store) => ({
     /**
      * Pass the page's `id` input signal itself: rxMethod keeps tracking it, so navigating

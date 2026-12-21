@@ -133,6 +133,21 @@ describe('ProductDetailStore', () => {
       expect(store.price()).toBe(27900);
     });
 
+    it('works out the savings against the original price', async () => {
+      await load({ ...product('p001'), originalPrice: 26900 });
+
+      expect(store.savings()).toBe(2000);
+    });
+
+    it('has no savings when the selected variant costs more than the original price', async () => {
+      await load({ ...product('p001'), originalPrice: 26900 });
+
+      store.selectOption('capacity', '256GB');
+
+      expect(store.price()).toBe(27900);
+      expect(store.savings()).toBeUndefined();
+    });
+
     it('ignores a sold-out value', async () => {
       await load(product('p001'));
 

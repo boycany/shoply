@@ -2,11 +2,12 @@ import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 
+import { Badge } from '../../shared/ui/badge/badge';
 import { ProductDetailStore } from './product-detail.store';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, NgOptimizedImage],
+  imports: [Badge, CurrencyPipe, NgOptimizedImage],
   providers: [ProductDetailStore],
   selector: 'app-product-detail-page',
   templateUrl: './product-detail-page.html',

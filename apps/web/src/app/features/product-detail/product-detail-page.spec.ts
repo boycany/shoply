@@ -42,6 +42,11 @@ describe('ProductDetailPage', () => {
             useValue: {
               product: signal(current),
               price: signal(current.price),
+              savings: signal(
+                current.originalPrice !== null && current.originalPrice > current.price
+                  ? current.originalPrice - current.price
+                  : undefined,
+              ),
               isLoading: signal(false),
               error: signal(undefined),
               connectProductId: () => undefined,
@@ -78,10 +83,17 @@ describe('ProductDetailPage', () => {
     expect(original?.querySelector('.sr-only')?.textContent).toBe('原價');
   });
 
-  it('hides the original price when there is none', () => {
+  it('hides the original price and the savings badge when there is no discount', () => {
     render(product({ originalPrice: null }));
 
     expect(host.querySelector('s')).toBeNull();
+    expect(host.querySelector('app-badge')).toBeNull();
+  });
+
+  it('shows the savings in a badge', () => {
+    render(product());
+
+    expect(host.querySelector('app-badge')?.textContent?.trim()).toBe('省 NT$2,000');
   });
 
   it('shows the first image with the product name as its alt text', () => {
