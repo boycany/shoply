@@ -1,0 +1,100 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+
+import type { Product } from '@shoply/shared-types';
+
+import { ProductDetailPage } from './product-detail-page';
+import { ProductDetailStore } from './product-detail.store';
+
+function product(overrides: Partial<Product> = {}): Product {
+  return {
+    id: 'p001',
+    name: 'Nova X5 智慧型手機',
+    brand: 'Nova',
+    promoText: '限時加贈原廠保護殼',
+    description: '6.5 吋螢幕、三鏡頭相機。',
+    images: ['https://example.com/p001-1.jpg'],
+    categoryId: 'c-smartphone',
+    price: 24900,
+    originalPrice: 26900,
+    tags: [],
+    variants: [],
+    rating: 4.6,
+    reviewCount: 1,
+    soldCount: 1,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+describe('ProductDetailPage', () => {
+  let fixture: ComponentFixture<ProductDetailPage>;
+  let host: HTMLElement;
+
+  /** Renders the page with a fake store; loading and selection are tested in the store. */
+  function render(current: Product): void {
+    TestBed.overrideComponent(ProductDetailPage, {
+      set: {
+        providers: [
+          {
+            provide: ProductDetailStore,
+            useValue: {
+              product: signal(current),
+              price: signal(current.price),
+              isLoading: signal(false),
+              error: signal(undefined),
+              connectProductId: () => undefined,
+            },
+          },
+        ],
+      },
+    });
+
+    fixture = TestBed.createComponent(ProductDetailPage);
+    fixture.componentRef.setInput('id', current.id);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+  }
+
+  it('shows the name as the page heading, with the promo text', () => {
+    render(product());
+
+    expect(host.querySelector('h1')?.textContent?.trim()).toBe('Nova X5 智慧型手機');
+    expect(host.textContent).toContain('限時加贈原廠保護殼');
+  });
+
+  it('formats the price in New Taiwan dollars without decimals', () => {
+    render(product());
+
+    expect(host.querySelector('.text-price')?.textContent?.trim()).toBe('NT$24,900');
+  });
+
+  it('shows a higher original price struck through and labelled for screen readers', () => {
+    render(product());
+
+    const original = host.querySelector('s');
+    expect(original?.textContent).toContain('NT$26,900');
+    expect(original?.querySelector('.sr-only')?.textContent).toBe('原價');
+  });
+
+  it('hides the original price when there is none', () => {
+    render(product({ originalPrice: null }));
+
+    expect(host.querySelector('s')).toBeNull();
+  });
+
+  it('shows the first image with the product name as its alt text', () => {
+    render(product());
+
+    const image = host.querySelector('img');
+    expect(image?.getAttribute('src')).toBe('https://example.com/p001-1.jpg');
+    expect(image?.getAttribute('alt')).toBe('Nova X5 智慧型手機');
+  });
+
+  it('sets the browser tab title', () => {
+    render(product());
+
+    expect(TestBed.inject(Title).getTitle()).toBe('Nova X5 智慧型手機 | Shoply');
+  });
+});

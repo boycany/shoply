@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 
 import { ProductDetailStore } from './product-detail.store';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CurrencyPipe, NgOptimizedImage],
   providers: [ProductDetailStore],
   selector: 'app-product-detail-page',
   templateUrl: './product-detail-page.html',
@@ -13,8 +16,17 @@ export class ProductDetailPage {
   readonly id = input.required<string>();
 
   protected readonly store = inject(ProductDetailStore);
+  private readonly title = inject(Title);
 
   constructor() {
     this.store.connectProductId(this.id);
+
+    // The browser tab title is a page concern, so it lives here rather than in the store.
+    effect(() => {
+      const product = this.store.product();
+      if (product) {
+        this.title.setTitle(`${product.name} | Shoply`);
+      }
+    });
   }
 }

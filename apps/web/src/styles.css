@@ -15,6 +15,7 @@
   /* Not in the Avion style guide; taken from its components */
   --color-ink: #22202e; /* Logo */
   --color-muted: #726e8d; /* Secondary text, nav links */
+  --color-body: #505977; /* Body copy, e.g. product description */
 
   /* 字級 */
   --text-h1: 2.25rem; /* 36px */
@@ -36,6 +37,10 @@
   --text-body-md--line-height: 1.5;
   --text-body-sm: 0.875rem; /* 14px */
   --text-body-sm--line-height: 1.5;
+
+  /* Not in the Avion style guide; taken from the product details block */
+  --text-price: 1.5rem; /* 24px, Satoshi */
+  --text-price--line-height: 1.33; /* 32px */
 
   /* Motion */
   --animate-panel-in: panel-in 250ms ease-out;
