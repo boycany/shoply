@@ -34,11 +34,15 @@ describe('ProductDetailPage', () => {
   let host: HTMLElement;
   let selectOption: ReturnType<typeof vi.fn>;
   let isSelectedSoldOut: WritableSignal<boolean>;
+  let lowStock: WritableSignal<number | undefined>;
+  let setQuantity: ReturnType<typeof vi.fn>;
 
   /** Renders the page with a fake store; loading and selection are tested in the store. */
   function render(current: Product): void {
     selectOption = vi.fn();
     isSelectedSoldOut = signal(false);
+    lowStock = signal(undefined);
+    setQuantity = vi.fn();
     TestBed.overrideComponent(ProductDetailPage, {
       set: {
         providers: [
@@ -64,6 +68,10 @@ describe('ProductDetailPage', () => {
               selectedOptions: signal({ color: '曜石黑' }),
               selectOption,
               isSelectedSoldOut,
+              quantity: signal(1),
+              maxQuantity: signal(20),
+              lowStock,
+              setQuantity,
               isLoading: signal(false),
               error: signal(undefined),
               connectProductId: () => undefined,
@@ -141,6 +149,39 @@ describe('ProductDetailPage', () => {
     fixture.detectChanges();
 
     expect(host.textContent).toContain('此規格已售完');
+  });
+
+  it('passes a quantity change to the store', () => {
+    render(product());
+
+    const quantity = host.querySelector<HTMLSelectElement>('app-quantity-select select');
+    if (!quantity) {
+      throw new Error('No quantity dropdown');
+    }
+    quantity.value = '2';
+    quantity.dispatchEvent(new Event('change'));
+
+    expect(setQuantity).toHaveBeenCalledWith(2);
+  });
+
+  it('shows a low-stock hint', () => {
+    render(product());
+    expect(host.textContent).not.toContain('僅剩');
+
+    lowStock.set(3);
+    fixture.detectChanges();
+
+    expect(host.textContent).toContain('僅剩 3 件');
+  });
+
+  it('disables the quantity dropdown when the selected variant is sold out', () => {
+    render(product());
+    isSelectedSoldOut.set(true);
+    fixture.detectChanges();
+
+    expect(host.querySelector<HTMLSelectElement>('app-quantity-select select')?.disabled).toBe(
+      true,
+    );
   });
 
   it('sets the browser tab title', () => {

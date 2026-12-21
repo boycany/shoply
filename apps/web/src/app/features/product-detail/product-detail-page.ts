@@ -3,12 +3,13 @@ import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angu
 import { Title } from '@angular/platform-browser';
 
 import { Badge } from '../../shared/ui/badge/badge';
+import { QuantitySelect } from '../../shared/ui/quantity-select/quantity-select';
 import { ProductDetailStore } from './product-detail.store';
 import { VariantSelector } from './variant-selector';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Badge, CurrencyPipe, NgOptimizedImage, VariantSelector],
+  imports: [Badge, CurrencyPipe, NgOptimizedImage, QuantitySelect, VariantSelector],
   providers: [ProductDetailStore],
   selector: 'app-product-detail-page',
   templateUrl: './product-detail-page.html',

@@ -1,0 +1,17 @@
+<div class="relative w-30.5" [class.opacity-50]="disabled()">
+  <select
+    [attr.aria-label]="label()"
+    [disabled]="disabled()"
+    (change)="onChange($event)"
+    class="w-full cursor-pointer appearance-none bg-surface py-3 pr-10 pl-4 text-body-md text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark disabled:cursor-not-allowed"
+  >
+    <!-- [selected] on each option, so the right one stays selected when the list changes -->
+    @for (option of options(); track option) {
+      <option [value]="option" [selected]="option === value()">{{ option }}</option>
+    }
+  </select>
+  <!-- Muted rather than Border Dark, so the arrow keeps a 3:1 contrast (WCAG 1.4.11) -->
+  <app-chevron-down-icon
+    class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
+  />
+</div>

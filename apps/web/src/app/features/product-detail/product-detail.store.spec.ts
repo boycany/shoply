@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 
 import type { Product, Variant } from '@shoply/shared-types';
 
-import { ProductDetailStore } from './product-detail.store';
+import { LOW_STOCK_THRESHOLD, MAX_QUANTITY, ProductDetailStore } from './product-detail.store';
 
 /** Same shape as seed product p001: white only comes in 128GB, and that one is sold out. */
 const PHONE_VARIANTS: Variant[] = [
@@ -166,6 +166,49 @@ describe('ProductDetailStore', () => {
       expect(store.isSelectedSoldOut()).toBe(true);
     });
 
+    it('caps the quantity at MAX_QUANTITY when there is plenty of stock', async () => {
+      await load(product('p002', [{ sku: 'many', options: { color: '銀' }, stock: 30 }]));
+
+      expect(store.maxQuantity()).toBe(MAX_QUANTITY);
+      expect(store.lowStock()).toBeUndefined();
+    });
+
+    it('limits the quantity to the stock, without a hint while stock is not low', async () => {
+      await load(product('p001'));
+
+      // 128GB black has 12 in stock.
+      expect(store.maxQuantity()).toBe(12);
+      expect(store.lowStock()).toBeUndefined();
+    });
+
+    it('reports a stock at or below LOW_STOCK_THRESHOLD', async () => {
+      await load(product('p001'));
+
+      store.selectOption('capacity', '256GB');
+
+      expect(store.maxQuantity()).toBe(5);
+      expect(store.lowStock()).toBe(LOW_STOCK_THRESHOLD);
+    });
+
+    it('keeps the quantity across variants, lowered to the new maximum', async () => {
+      await load(product('p001'));
+      store.setQuantity(8);
+
+      store.selectOption('capacity', '256GB');
+
+      expect(store.quantity()).toBe(5);
+    });
+
+    it('keeps a set quantity between 1 and the maximum', async () => {
+      await load(product('p001'));
+
+      store.setQuantity(0);
+      expect(store.quantity()).toBe(1);
+
+      store.setQuantity(99);
+      expect(store.quantity()).toBe(12);
+    });
+
     it('ignores a value that is not offered', async () => {
       await load(product('p001'));
 
@@ -194,6 +237,7 @@ describe('ProductDetailStore', () => {
       httpTesting.expectOne('/api/products/p001').flush(product('p001'));
       await settle();
       store.selectOption('capacity', '256GB');
+      store.setQuantity(3);
 
       id.set('p002');
       TestBed.tick();
@@ -204,6 +248,7 @@ describe('ProductDetailStore', () => {
 
       expect(store.selectedOptions()).toEqual({ color: '銀' });
       expect(store.price()).toBe(24900);
+      expect(store.quantity()).toBe(1);
     });
   });
 });

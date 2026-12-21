@@ -59,12 +59,28 @@
         />
       }
 
+      <!-- Avion "Amount:" row. The visible label is hidden from screen readers because the
+           dropdown already carries the same accessible name. -->
+      <div class="mt-8 flex items-center gap-5.5">
+        <span class="font-display text-h5 text-primary-dark" aria-hidden="true">數量</span>
+        <app-quantity-select
+          [value]="store.quantity()"
+          [max]="store.maxQuantity()"
+          [disabled]="store.isSelectedSoldOut()"
+          (valueChange)="store.setQuantity($event)"
+        />
+        <!-- Live, so the hint is announced when a variant change makes it appear -->
+        <p class="text-body-sm text-primary" aria-live="polite">
+          @if (store.lowStock(); as stock) {
+            僅剩 {{ stock }} 件
+          }
+        </p>
+      </div>
+
       <section class="mt-8">
         <h2 class="font-display text-h5 text-primary-dark">商品說明</h2>
         <p class="mt-4 text-body-md text-body">{{ product.description }}</p>
       </section>
-
-      <!-- Step 6: quantity stepper -->
     </div>
   </main>
 } @else if (store.isLoading()) {

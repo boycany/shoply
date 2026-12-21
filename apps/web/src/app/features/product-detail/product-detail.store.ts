@@ -1,4 +1,4 @@
-import { computed, inject } from '@angular/core';
+import { computed, inject, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   patchState,
@@ -20,9 +20,20 @@ import {
   selectOption as nextSelection,
 } from './variant-selection';
 
+/** Most units of one variant a customer can choose at once. */
+export const MAX_QUANTITY = 20;
+
+/** At or below this stock (but not sold out), the page shows a "僅剩 N 件" hint. */
+export const LOW_STOCK_THRESHOLD = 5;
+
+/** Keeps a quantity between 1 and the maximum (1 when nothing can be bought). */
+function clampQuantity(quantity: number, max: number): number {
+  return Math.min(Math.max(1, Math.round(quantity)), Math.max(1, max));
+}
+
 /**
  * State of the product detail page. Provided by ProductDetailPage, so a new page gets a
- * fresh store. The quantity is added in a later step.
+ * fresh store.
  */
 export const ProductDetailStore = signalStore(
   withState({ productId: null as string | null }),
@@ -67,6 +78,26 @@ export const ProductDetailStore = signalStore(
     price: computed(() => selectedVariant()?.price ?? product()?.price),
     /** The chosen variant can be selected and viewed, but has no stock. */
     isSelectedSoldOut: computed(() => selectedVariant()?.stock === 0),
+    /** MAX_QUANTITY, or the stock when there is less. */
+    maxQuantity: computed(() => Math.min(MAX_QUANTITY, selectedVariant()?.stock ?? 0)),
+    /** The stock when it is low (1 to LOW_STOCK_THRESHOLD), otherwise undefined. */
+    lowStock: computed(() => {
+      const stock = selectedVariant()?.stock;
+      return stock !== undefined && stock > 0 && stock <= LOW_STOCK_THRESHOLD ? stock : undefined;
+    }),
+  })),
+  withLinkedState(({ product, maxQuantity }) => ({
+    /**
+     * Back to 1 for another product. Within a product it survives a change of variant, lowered
+     * to the new maximum when it is above it.
+     */
+    quantity: linkedSignal<{ productId: string | undefined; max: number }, number>({
+      source: () => ({ productId: product()?.id, max: maxQuantity() }),
+      computation: (source, previous) =>
+        previous && previous.source.productId === source.productId
+          ? clampQuantity(previous.value, source.max)
+          : 1,
+    }),
   })),
   withComputed(({ product, price }) => ({
     /**
@@ -105,6 +136,11 @@ export const ProductDetailStore = signalStore(
       patchState(store, {
         selectedOptions: nextSelection(current.variants, store.selectedOptions(), key, value),
       });
+    },
+
+    /** Kept between 1 and maxQuantity, whatever the caller passes. */
+    setQuantity(quantity: number): void {
+      patchState(store, { quantity: clampQuantity(quantity, store.maxQuantity()) });
     },
   })),
 );
