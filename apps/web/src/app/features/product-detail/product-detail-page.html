@@ -44,7 +44,19 @@
               </s>
             }
           </p>
+          @if (store.isSelectedSoldOut()) {
+            <p class="mt-2 text-body-sm text-primary-dark">此規格已售完</p>
+          }
         </div>
+      }
+
+      @if (store.optionGroups().length > 0) {
+        <app-variant-selector
+          class="mt-8 block"
+          [groups]="store.optionGroups()"
+          [selected]="store.selectedOptions()"
+          (optionSelected)="store.selectOption($event.key, $event.value)"
+        />
       }
 
       <section class="mt-8">
@@ -52,7 +64,6 @@
         <p class="mt-4 text-body-md text-body">{{ product.description }}</p>
       </section>
 
-      <!-- Step 5: variant selector -->
       <!-- Step 6: quantity stepper -->
     </div>
   </main>

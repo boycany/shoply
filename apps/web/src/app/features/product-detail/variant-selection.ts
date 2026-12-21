@@ -57,8 +57,9 @@ export function buildOptionGroups(
 }
 
 /**
- * Selects a value. Selections in later groups that no longer exist with it, or are sold out
- * with it, are cleared so the user picks them again.
+ * Selects a value, sold out or not. A selection in a later group that no longer exists with it is
+ * replaced by that group's first available value (or its first value when all are sold out), so
+ * the selection stays complete. Sold-out selections are kept, so the user sees they are sold out.
  */
 export function selectOption(
   variants: readonly Variant[],
@@ -75,9 +76,17 @@ export function selectOption(
       continue;
     }
 
-    const group = buildOptionGroups(variants, next).find((candidate) => candidate.key === laterKey);
-    const choice = group?.choices.find((candidate) => candidate.value === current);
-    if (choice?.status !== 'available') {
+    // Recomputed each time: a group's choices depend on the selections before it.
+    const choices =
+      buildOptionGroups(variants, next).find((group) => group.key === laterKey)?.choices ?? [];
+    if (choices.some((choice) => choice.value === current)) {
+      continue;
+    }
+
+    const replacement = choices.find((choice) => choice.status === 'available') ?? choices.at(0);
+    if (replacement) {
+      next[laterKey] = replacement.value;
+    } else {
       delete next[laterKey];
     }
   }
@@ -98,10 +107,10 @@ export function findVariant(
   return variants.find((variant) => keys.every((key) => variant.options[key] === selected[key]));
 }
 
-/** Preselects the first variant in stock; selects nothing when every variant is sold out. */
+/** Preselects the first variant in stock, or the first variant when every one is sold out. */
 export function initialSelection(variants: readonly Variant[]): SelectedOptions {
-  const firstInStock = variants.find((variant) => variant.stock > 0);
-  return firstInStock ? { ...firstInStock.options } : {};
+  const preselected = variants.find((variant) => variant.stock > 0) ?? variants.at(0);
+  return preselected ? { ...preselected.options } : {};
 }
 
 function optionKeys(variants: readonly Variant[]): string[] {

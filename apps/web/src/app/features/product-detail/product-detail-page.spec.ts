@@ -1,4 +1,5 @@
-import { signal } from '@angular/core';
+import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
+import { signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 
@@ -31,9 +32,13 @@ function product(overrides: Partial<Product> = {}): Product {
 describe('ProductDetailPage', () => {
   let fixture: ComponentFixture<ProductDetailPage>;
   let host: HTMLElement;
+  let selectOption: ReturnType<typeof vi.fn>;
+  let isSelectedSoldOut: WritableSignal<boolean>;
 
   /** Renders the page with a fake store; loading and selection are tested in the store. */
   function render(current: Product): void {
+    selectOption = vi.fn();
+    isSelectedSoldOut = signal(false);
     TestBed.overrideComponent(ProductDetailPage, {
       set: {
         providers: [
@@ -47,6 +52,18 @@ describe('ProductDetailPage', () => {
                   ? current.originalPrice - current.price
                   : undefined,
               ),
+              optionGroups: signal([
+                {
+                  key: 'color',
+                  choices: [
+                    { value: '曜石黑', status: 'available' },
+                    { value: '珍珠白', status: 'available' },
+                  ],
+                },
+              ]),
+              selectedOptions: signal({ color: '曜石黑' }),
+              selectOption,
+              isSelectedSoldOut,
               isLoading: signal(false),
               error: signal(undefined),
               connectProductId: () => undefined,
@@ -56,6 +73,10 @@ describe('ProductDetailPage', () => {
       },
     });
 
+    TestBed.configureTestingModule({
+      // The fake image URLs below have no preconnect tag in tests; skip NgOptimizedImage's check.
+      providers: [{ provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://example.com'] }],
+    });
     fixture = TestBed.createComponent(ProductDetailPage);
     fixture.componentRef.setInput('id', current.id);
     host = fixture.nativeElement as HTMLElement;
@@ -102,6 +123,24 @@ describe('ProductDetailPage', () => {
     const image = host.querySelector('img');
     expect(image?.getAttribute('src')).toBe('https://example.com/p001-1.jpg');
     expect(image?.getAttribute('alt')).toBe('Nova X5 智慧型手機');
+  });
+
+  it('passes the picked option to the store', () => {
+    render(product());
+
+    host.querySelector<HTMLInputElement>('input[value="珍珠白"]')?.click();
+
+    expect(selectOption).toHaveBeenCalledWith('color', '珍珠白');
+  });
+
+  it('says when the selected variant is sold out', () => {
+    render(product());
+    expect(host.textContent).not.toContain('此規格已售完');
+
+    isSelectedSoldOut.set(true);
+    fixture.detectChanges();
+
+    expect(host.textContent).toContain('此規格已售完');
   });
 
   it('sets the browser tab title', () => {

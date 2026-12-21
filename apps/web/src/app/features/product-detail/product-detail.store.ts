@@ -65,6 +65,8 @@ export const ProductDetailStore = signalStore(
   withComputed(({ product, selectedVariant }) => ({
     /** The chosen variant's own price if it has one, otherwise the product price. */
     price: computed(() => selectedVariant()?.price ?? product()?.price),
+    /** The chosen variant can be selected and viewed, but has no stock. */
+    isSelectedSoldOut: computed(() => selectedVariant()?.stock === 0),
   })),
   withComputed(({ product, price }) => ({
     /**
@@ -86,14 +88,17 @@ export const ProductDetailStore = signalStore(
      */
     connectProductId: rxMethod<string>(tap((productId) => patchState(store, { productId }))),
 
-    /** Ignores a value that is sold out or not offered; the store guards its own rules. */
+    /**
+     * Sold-out values can be selected, so users can see they are sold out. A value that is not
+     * offered with the current selection is ignored; the store guards its own rules.
+     */
     selectOption(key: string, value: string): void {
       const current = store.product();
       const choice = store
         .optionGroups()
         .find((group) => group.key === key)
         ?.choices.find((candidate) => candidate.value === value);
-      if (!current || choice?.status !== 'available') {
+      if (!current || !choice) {
         return;
       }
 

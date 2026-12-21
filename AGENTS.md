@@ -138,6 +138,9 @@ imports stores or components.
   the delay from the source (e.g. `HOVER_DELAY_MS`) instead of repeating the number.
   Test both sides of a boundary (one millisecond before, then at the delay), and
   check that a cancelled action still has not happened later.
+- Passing a signal or observable to an `rxMethod` must happen in an injection context
+  (components do it in their constructor). In tests, wrap the call in
+  `TestBed.runInInjectionContext()`; otherwise NgRx warns, and future versions throw.
 - HTTP: `provideHttpClient()` + `provideHttpClientTesting()`, answer requests with
   `HttpTestingController`, and call `verify()` in `afterEach`.
 - Component tests check what users and assistive technology see (text, ARIA

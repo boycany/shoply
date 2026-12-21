@@ -4,10 +4,11 @@ import { Title } from '@angular/platform-browser';
 
 import { Badge } from '../../shared/ui/badge/badge';
 import { ProductDetailStore } from './product-detail.store';
+import { VariantSelector } from './variant-selector';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Badge, CurrencyPipe, NgOptimizedImage],
+  imports: [Badge, CurrencyPipe, NgOptimizedImage, VariantSelector],
   providers: [ProductDetailStore],
   selector: 'app-product-detail-page',
   templateUrl: './product-detail-page.html',

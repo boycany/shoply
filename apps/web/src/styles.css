@@ -52,3 +52,14 @@
     }
   }
 }
+
+/* A thin diagonal line, bottom left to top right, marking a sold-out choice. Muted, so the line keeps a 3:1 contrast
+   as a meaningful graphic (WCAG 1.4.11). */
+@utility sold-out-slash {
+  background-image: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 0.5px),
+    var(--color-muted) 50%,
+    transparent calc(50% + 0.5px)
+  );
+}

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, signal } from '@angular/core';
+import { ApplicationRef, signal, type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { Product, Variant } from '@shoply/shared-types';
@@ -51,13 +51,21 @@ describe('ProductDetailStore', () => {
     httpTesting.verify();
   });
 
+  /**
+   * Connects an ID the way the page does. Given a signal, rxMethod sets up an effect that must
+   * belong to an injection context (the page calls it in its constructor), so do the same here.
+   */
+  function connect(productId: string | Signal<string>): void {
+    TestBed.runInInjectionContext(() => store.connectProductId(productId));
+  }
+
   /** The resource hands its result over through a Promise; wait until it has settled. */
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
   }
 
   it('loads the product for the connected ID', async () => {
-    store.connectProductId('p001');
+    connect('p001');
     TestBed.tick();
 
     httpTesting.expectOne('/api/products/p001').flush(product('p001'));
@@ -69,7 +77,7 @@ describe('ProductDetailStore', () => {
 
   it('loads the new product when the ID signal changes', async () => {
     const id = signal('p001');
-    store.connectProductId(id);
+    connect(id);
     TestBed.tick();
     httpTesting.expectOne('/api/products/p001').flush(product('p001'));
     await settle();
@@ -83,7 +91,7 @@ describe('ProductDetailStore', () => {
   });
 
   it('has no product instead of throwing when the request fails', async () => {
-    store.connectProductId('missing');
+    connect('missing');
     TestBed.tick();
 
     httpTesting
@@ -99,7 +107,7 @@ describe('ProductDetailStore', () => {
   describe('variant selection', () => {
     /** Connects an ID, answers its request and waits for the store to settle. */
     async function load(body: Product): Promise<void> {
-      store.connectProductId(body.id);
+      connect(body.id);
       TestBed.tick();
       httpTesting.expectOne(`/api/products/${body.id}`).flush(body);
       await settle();
@@ -148,15 +156,25 @@ describe('ProductDetailStore', () => {
       expect(store.savings()).toBeUndefined();
     });
 
-    it('ignores a sold-out value', async () => {
+    it('allows a sold-out value and reports the selection as sold out', async () => {
       await load(product('p001'));
+      expect(store.isSelectedSoldOut()).toBe(false);
 
       store.selectOption('color', '珍珠白');
+
+      expect(store.selectedOptions()).toEqual({ color: '珍珠白', capacity: '128GB' });
+      expect(store.isSelectedSoldOut()).toBe(true);
+    });
+
+    it('ignores a value that is not offered', async () => {
+      await load(product('p001'));
+
+      store.selectOption('capacity', '512GB');
 
       expect(store.selectedOptions()).toEqual({ color: '曜石黑', capacity: '128GB' });
     });
 
-    it('clears a later selection that no longer exists', async () => {
+    it('replaces a later selection that no longer exists, keeping the selection complete', async () => {
       const shirt = product('s001', [
         { sku: 'red-s', options: { color: '紅', size: 'S' }, stock: 1 },
         { sku: 'blue-m', options: { color: '藍', size: 'M' }, stock: 1 },
@@ -165,13 +183,13 @@ describe('ProductDetailStore', () => {
 
       store.selectOption('color', '藍');
 
-      expect(store.selectedOptions()).toEqual({ color: '藍' });
-      expect(store.selectedVariant()).toBeUndefined();
+      expect(store.selectedOptions()).toEqual({ color: '藍', size: 'M' });
+      expect(store.selectedVariant()?.sku).toBe('blue-m');
     });
 
     it("resets to the new product's default when the product changes", async () => {
       const id = signal('p001');
-      store.connectProductId(id);
+      connect(id);
       TestBed.tick();
       httpTesting.expectOne('/api/products/p001').flush(product('p001'));
       await settle();

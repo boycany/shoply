@@ -71,16 +71,29 @@ describe('buildOptionGroups', () => {
 });
 
 describe('selectOption', () => {
-  it('clears a later selection that does not exist with the new value', () => {
+  it('replaces a later selection that does not exist with the only value left', () => {
     const next = selectOption(PHONE, { color: '曜石黑', capacity: '256GB' }, 'color', '珍珠白');
 
-    expect(next).toEqual({ color: '珍珠白' });
+    // 128GB is sold out, but it is the only capacity white comes in.
+    expect(next).toEqual({ color: '珍珠白', capacity: '128GB' });
   });
 
-  it('clears a later selection that is sold out with the new value', () => {
+  it('prefers an available value when replacing a later selection', () => {
+    const shoes: Variant[] = [
+      { sku: 'red-40', options: { color: '紅', size: '40' }, stock: 1 },
+      { sku: 'blue-41', options: { color: '藍', size: '41' }, stock: 0 },
+      { sku: 'blue-42', options: { color: '藍', size: '42' }, stock: 1 },
+    ];
+
+    const next = selectOption(shoes, { color: '紅', size: '40' }, 'color', '藍');
+
+    expect(next).toEqual({ color: '藍', size: '42' });
+  });
+
+  it('keeps a later selection that is sold out with the new value', () => {
     const next = selectOption(PHONE, { color: '曜石黑', capacity: '128GB' }, 'color', '珍珠白');
 
-    expect(next).toEqual({ color: '珍珠白' });
+    expect(next).toEqual({ color: '珍珠白', capacity: '128GB' });
   });
 
   it('keeps a later selection that is still available', () => {
@@ -124,7 +137,11 @@ describe('initialSelection', () => {
     });
   });
 
-  it('selects nothing when every variant is sold out', () => {
-    expect(initialSelection([PHONE[2]])).toEqual({});
+  it('falls back to the first variant when every variant is sold out', () => {
+    expect(initialSelection([PHONE[2]])).toEqual({ color: '珍珠白', capacity: '128GB' });
+  });
+
+  it('selects nothing when there are no variants', () => {
+    expect(initialSelection([])).toEqual({});
   });
 });
