@@ -98,6 +98,7 @@ docs/                   Plan, data model, API spec, ADRs
 src/app/
   core/          App-wide pieces used once (e.g. layout/header)
   data-access/   HTTP API classes, one per backend module; they hold no state
+  features/      Pages, one folder per feature (e.g. product-detail/)
   stores/        App-wide stores: data shared by several pages
   shared/ui/     Reusable presentational components (e.g. icons)
 ```

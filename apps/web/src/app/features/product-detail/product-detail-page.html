@@ -1,0 +1,10 @@
+<main class="px-10 py-12">
+  @if (store.product(); as product) {
+    <h1 class="font-display text-h1 text-primary-dark">{{ product.name }}</h1>
+  } @else if (store.isLoading()) {
+    <p class="text-body-md text-muted">載入中…</p>
+  } @else if (store.error()) {
+    <!-- Placeholder: proper error states come in step 2-5 -->
+    <p class="text-body-md text-muted">找不到商品</p>
+  }
+</main>
