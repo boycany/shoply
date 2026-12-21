@@ -4,6 +4,7 @@ import {
   patchState,
   signalStore,
   withComputed,
+  withLinkedState,
   withMethods,
   withProps,
   withState,
@@ -12,10 +13,16 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tap } from 'rxjs';
 
 import { ProductsApi } from '../../data-access/products.api';
+import {
+  buildOptionGroups,
+  findVariant,
+  initialSelection,
+  selectOption as nextSelection,
+} from './variant-selection';
 
 /**
  * State of the product detail page. Provided by ProductDetailPage, so a new page gets a
- * fresh store. Later steps add the variant selection and quantity here.
+ * fresh store. The quantity is added in a later step.
  */
 export const ProductDetailStore = signalStore(
   withState({ productId: null as string | null }),
@@ -37,11 +44,49 @@ export const ProductDetailStore = signalStore(
     isLoading: _productResource.isLoading,
     error: _productResource.error,
   })),
+  // Recomputed whenever the product changes, so another product starts from its own default.
+  withLinkedState(({ product }) => ({
+    selectedOptions: () => initialSelection(product()?.variants ?? []),
+  })),
+  withComputed(({ product, selectedOptions }) => ({
+    /** Rows for the variant selector. */
+    optionGroups: computed(() => buildOptionGroups(product()?.variants ?? [], selectedOptions())),
+    /** The chosen variant; undefined until every group has a selection. */
+    selectedVariant: computed(() => {
+      const current = product();
+      return current ? findVariant(current.variants, selectedOptions()) : undefined;
+    }),
+    /** True when no variant of the product has stock. */
+    isSoldOut: computed(() => {
+      const current = product();
+      return !!current && current.variants.every((variant) => variant.stock === 0);
+    }),
+  })),
+  withComputed(({ product, selectedVariant }) => ({
+    /** The chosen variant's own price if it has one, otherwise the product price. */
+    price: computed(() => selectedVariant()?.price ?? product()?.price),
+  })),
   withMethods((store) => ({
     /**
      * Pass the page's `id` input signal itself: rxMethod keeps tracking it, so navigating
      * from one product to another (which reuses the page component) loads the new one.
      */
     connectProductId: rxMethod<string>(tap((productId) => patchState(store, { productId }))),
+
+    /** Ignores a value that is sold out or not offered; the store guards its own rules. */
+    selectOption(key: string, value: string): void {
+      const current = store.product();
+      const choice = store
+        .optionGroups()
+        .find((group) => group.key === key)
+        ?.choices.find((candidate) => candidate.value === value);
+      if (!current || choice?.status !== 'available') {
+        return;
+      }
+
+      patchState(store, {
+        selectedOptions: nextSelection(current.variants, store.selectedOptions(), key, value),
+      });
+    },
   })),
 );

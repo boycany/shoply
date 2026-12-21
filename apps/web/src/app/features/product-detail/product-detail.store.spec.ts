@@ -3,11 +3,18 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { Product } from '@shoply/shared-types';
+import type { Product, Variant } from '@shoply/shared-types';
 
 import { ProductDetailStore } from './product-detail.store';
 
-function product(id: string): Product {
+/** Same shape as seed product p001: white only comes in 128GB, and that one is sold out. */
+const PHONE_VARIANTS: Variant[] = [
+  { sku: 'blk-128', options: { color: '曜石黑', capacity: '128GB' }, stock: 12 },
+  { sku: 'blk-256', options: { color: '曜石黑', capacity: '256GB' }, price: 27900, stock: 5 },
+  { sku: 'wht-128', options: { color: '珍珠白', capacity: '128GB' }, stock: 0 },
+];
+
+function product(id: string, variants: Variant[] = PHONE_VARIANTS): Product {
   return {
     id,
     name: `name-${id}`,
@@ -16,10 +23,10 @@ function product(id: string): Product {
     description: 'Description',
     images: [],
     categoryId: 'c-a',
-    price: 100,
+    price: 24900,
     originalPrice: null,
     tags: [],
-    variants: [{ sku: `${id}-1`, options: { color: '黑色' }, stock: 1 }],
+    variants,
     rating: 4,
     reviewCount: 1,
     soldCount: 1,
@@ -87,5 +94,83 @@ describe('ProductDetailStore', () => {
     expect(store.error()).toBeDefined();
     expect(() => store.product()).not.toThrow();
     expect(store.product()).toBeUndefined();
+  });
+
+  describe('variant selection', () => {
+    /** Connects an ID, answers its request and waits for the store to settle. */
+    async function load(body: Product): Promise<void> {
+      store.connectProductId(body.id);
+      TestBed.tick();
+      httpTesting.expectOne(`/api/products/${body.id}`).flush(body);
+      await settle();
+    }
+
+    it('preselects the first variant in stock once the product loads', async () => {
+      await load(product('p001'));
+
+      expect(store.selectedOptions()).toEqual({ color: '曜石黑', capacity: '128GB' });
+      expect(store.selectedVariant()?.sku).toBe('blk-128');
+      expect(store.price()).toBe(24900);
+    });
+
+    it('builds the selector rows from the current selection', async () => {
+      await load(product('p001'));
+
+      expect(
+        store.optionGroups().map((group) => group.choices.map((choice) => choice.status)),
+      ).toEqual([
+        ['available', 'soldOut'],
+        ['available', 'available'],
+      ]);
+    });
+
+    it("uses the selected variant's own price", async () => {
+      await load(product('p001'));
+
+      store.selectOption('capacity', '256GB');
+
+      expect(store.selectedVariant()?.sku).toBe('blk-256');
+      expect(store.price()).toBe(27900);
+    });
+
+    it('ignores a sold-out value', async () => {
+      await load(product('p001'));
+
+      store.selectOption('color', '珍珠白');
+
+      expect(store.selectedOptions()).toEqual({ color: '曜石黑', capacity: '128GB' });
+    });
+
+    it('clears a later selection that no longer exists', async () => {
+      const shirt = product('s001', [
+        { sku: 'red-s', options: { color: '紅', size: 'S' }, stock: 1 },
+        { sku: 'blue-m', options: { color: '藍', size: 'M' }, stock: 1 },
+      ]);
+      await load(shirt);
+
+      store.selectOption('color', '藍');
+
+      expect(store.selectedOptions()).toEqual({ color: '藍' });
+      expect(store.selectedVariant()).toBeUndefined();
+    });
+
+    it("resets to the new product's default when the product changes", async () => {
+      const id = signal('p001');
+      store.connectProductId(id);
+      TestBed.tick();
+      httpTesting.expectOne('/api/products/p001').flush(product('p001'));
+      await settle();
+      store.selectOption('capacity', '256GB');
+
+      id.set('p002');
+      TestBed.tick();
+      httpTesting
+        .expectOne('/api/products/p002')
+        .flush(product('p002', [{ sku: 'only', options: { color: '銀' }, stock: 3 }]));
+      await settle();
+
+      expect(store.selectedOptions()).toEqual({ color: '銀' });
+      expect(store.price()).toBe(24900);
+    });
   });
 });
