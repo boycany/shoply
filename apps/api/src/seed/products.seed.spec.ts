@@ -119,6 +119,15 @@ describe('buildProducts', () => {
       expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/at least one variant/);
     });
 
+    it.each([
+      ['a variant is cheaper than the product', 90],
+      ['every variant is more expensive than the product', 110],
+    ])('throws when %s', (_reason, price) => {
+      const seeds = [productSeed({ price: 100, variants: [{ ...variant('p100-a'), price }] })];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/cheapest variant/);
+    });
+
     it('throws when createdAt has no time zone', () => {
       const seeds = [productSeed({ createdAt: '2026-12-01T10:00:00' })];
 

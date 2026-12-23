@@ -940,11 +940,11 @@ const PRODUCT_SEEDS: ProductSeed[] = [
     brand: 'Terra',
     description: '不鏽鋼內鍋，舊電鍋也能換新。',
     categoryId: 'c-cookware',
-    price: 990,
+    price: 890,
     tags: [{ type: 'fast-delivery', label: '快速到貨' }],
     variants: [
-      { sku: 'p055-10', options: { size: '10 人份' }, stock: 28 },
-      { sku: 'p055-6', options: { size: '6 人份' }, price: 890, stock: 30 },
+      { sku: 'p055-10', options: { size: '10 人份' }, price: 990, stock: 28 },
+      { sku: 'p055-6', options: { size: '6 人份' }, stock: 30 },
     ],
     rating: 4.2,
     reviewCount: 173,
@@ -1078,6 +1078,15 @@ function validateProduct(
       throw new Error(`Product "${seed.id}" has a duplicate SKU "${variant.sku}".`);
     }
     seenSkus.add(variant.sku);
+  }
+
+  // Product cards show "NT$890 起" and lists sort by the product price; the two only agree when
+  // the product price is the lowest variant price.
+  const lowestPrice = Math.min(...seed.variants.map((variant) => variant.price ?? seed.price));
+  if (seed.price !== lowestPrice) {
+    throw new Error(
+      `Product "${seed.id}" costs ${seed.price}, but its cheapest variant costs ${lowestPrice}.`,
+    );
   }
 
   const createdAt = new Date(seed.createdAt);

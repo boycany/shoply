@@ -41,7 +41,7 @@ interface Product {
   description: string;
   images: string[];
   categoryId: string; // 參照 categories
-  price: number; // 售價
+  price: number; // 售價，等於最低的規格價格
   originalPrice: number | null; // 原價，用來顯示劃線價
   tags: ProductTag[]; // 折價券、快速到貨等標籤
   variants: Variant[]; // 嵌入
@@ -69,6 +69,8 @@ interface Variant {
 規格總是與商品一起顯示、不需要單獨查詢、也不會被其他商品共用，因此嵌入商品文件。詳見 [ADR 0003](decisions/0003-embed-variants-in-product.md)。
 
 每個規格是「一種選項組合」，例如「黑色 128G」與「黑色 256G」是兩筆，各有自己的 sku、價格與庫存。前端顯示選項按鈕時，從 `variants` 的 `options` 整理出選項群組。
+
+`Product.price` 必須等於**最低的規格價格**：商品卡片顯示「NT$890 起」，列表依 `Product.price` 排序，兩者不一致時看起來會像排錯。seed 會檢查這條規則。
 
 ### 分類以 ID 參照
 
