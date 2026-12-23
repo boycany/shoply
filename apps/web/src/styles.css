@@ -43,6 +43,12 @@
   --text-price: 1.5rem; /* 24px, Satoshi */
   --text-price--line-height: 1.33; /* 32px */
 
+  /* Not in the Avion style guide; the oversized 404 on the not found page */
+  --text-display: 8rem; /* 128px */
+  --text-display--line-height: 1;
+  --text-display-sm: 6rem; /* 96px, small screens */
+  --text-display-sm--line-height: 1;
+
   /* Motion */
   --animate-panel-in: panel-in 250ms ease-out;
 
