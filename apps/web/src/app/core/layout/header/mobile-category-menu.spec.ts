@@ -135,18 +135,6 @@ describe('MobileCategoryMenu', () => {
     expect(menu.isOpen()).toBe(false);
   });
 
-  it('closes on a click on the backdrop, but not inside the drawer', () => {
-    open();
-
-    host.querySelector('h2')?.click();
-    expect(menu.isOpen()).toBe(true);
-
-    // A click on the backdrop reaches the dialog element itself.
-    dialog().click();
-    TestBed.tick();
-    expect(menu.isOpen()).toBe(false);
-  });
-
   it('offers a retry when the categories failed to load', () => {
     loadState.set('error');
     open();

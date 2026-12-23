@@ -16,7 +16,8 @@ import { CategoriesStore } from '../../../stores/categories.store';
 import { MobileMenuStore } from './mobile-menu.store';
 
 /**
- * The mobile category menu: a drawer from the right, one level of categories at a time.
+ * The mobile category menu: a full-screen panel that unrolls from the top, one level of
+ * categories at a time.
  *
  * It is a native modal <dialog>: the browser keeps focus inside it, makes the page behind it
  * inert, closes it on Escape and gives focus back to the menu button when it closes.
@@ -73,12 +74,5 @@ export class MobileCategoryMenu {
       },
       { injector: this.injector },
     );
-  }
-
-  /** The dialog fills the drawer, so a click on the dialog element itself is on the backdrop. */
-  protected onDialogClick(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) {
-      this.menu.close();
-    }
   }
 }

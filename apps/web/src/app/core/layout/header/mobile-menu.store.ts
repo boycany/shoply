@@ -16,9 +16,9 @@ import { CategoriesStore } from '../../../stores/categories.store';
 import type { CategoryNode } from '../../../stores/category-tree';
 
 /**
- * State of the mobile category menu: whether the drawer is open, and which categories the
+ * State of the mobile category menu: whether the menu is open, and which categories the
  * user has drilled into. Provided by the Header component, so it lives and dies with it.
- * No DOM access here: the drawer component handles the dialog and focus.
+ * No DOM access here: the MobileCategoryMenu component handles the dialog and focus.
  */
 export const MobileMenuStore = signalStore(
   withState({

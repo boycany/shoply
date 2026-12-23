@@ -29,7 +29,7 @@ export class Header {
   /** Open/close state of the mega menu; this component only translates DOM events. */
   protected readonly menu = inject(CategoryMenuStore);
 
-  /** The drawer on small screens; see MobileCategoryMenu. */
+  /** The full-screen category menu on small screens; see MobileCategoryMenu. */
   protected readonly mobileMenu = inject(MobileMenuStore);
 
   protected triggerId(categoryId: string): string {

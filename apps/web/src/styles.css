@@ -51,7 +51,7 @@
 
   /* Motion */
   --animate-panel-in: panel-in 250ms ease-out;
-  --animate-drawer-in: drawer-in 250ms ease-out;
+  --animate-menu-open: menu-open 300ms ease-out;
 
   @keyframes panel-in {
     from {
@@ -60,10 +60,15 @@
     }
   }
 
-  /* The mobile category menu slides in from the right */
-  @keyframes drawer-in {
+  /* The mobile category menu unrolls from the top of the screen. Both ends are written out:
+     "none" (the value after the animation) cannot be interpolated with inset(), so without
+     the "to" step the menu would jump open halfway through instead of unrolling. */
+  @keyframes menu-open {
     from {
-      transform: translateX(100%);
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
     }
   }
 }

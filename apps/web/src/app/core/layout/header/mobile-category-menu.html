@@ -1,26 +1,25 @@
-<!-- The browser fires "close" on Escape too, so the store stays in step however it closes.
-     The click handler is for the backdrop only; its keyboard equivalent is Escape, which the
-     browser handles for a modal dialog, and the dialog itself is not meant to take focus. -->
-<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<!-- Covers the whole screen, header included, like apple.com. The close button sits where the
+     menu button was, so the same spot opens and closes the menu. The browser fires "close" on
+     Escape too, so the store stays in step however it closes. -->
 <dialog
   #dialog
   aria-labelledby="mobile-menu-title"
   (close)="menu.close()"
-  (click)="onDialogClick($event)"
-  class="my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-sm bg-white p-0 backdrop:bg-ink/40 motion-safe:animate-drawer-in"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 backdrop:bg-transparent motion-safe:animate-menu-open"
 >
   <!-- Rendered only while open: nothing to keep up to date, and no hidden duplicate links -->
   @if (menu.isOpen()) {
     @let current = menu.current();
 
     <div class="flex h-full flex-col">
-      <div class="flex h-17.5 shrink-0 items-center gap-2 border-b border-line px-4">
+      <!-- Same height and side margin as the header's first row -->
+      <div class="mx-6 flex h-17.5 shrink-0 items-center gap-2">
         @if (current) {
           <button
             type="button"
             aria-label="返回上一層"
             (click)="back()"
-            class="p-2 text-primary-dark hover:text-primary"
+            class="-ml-2 p-2 text-primary-dark hover:text-primary"
           >
             <app-chevron-down-icon class="rotate-90" />
           </button>
@@ -32,7 +31,7 @@
           id="mobile-menu-title"
           tabindex="-1"
           autofocus
-          class="flex-1 px-2 font-display text-h4 text-primary-dark outline-none"
+          class="flex-1 font-display text-h4 text-primary-dark outline-none"
         >
           {{ current?.name ?? '商品分類' }}
         </h2>
@@ -69,7 +68,7 @@
                 <li>
                   <a
                     [routerLink]="['/categories', current.id]"
-                    class="block border-b border-line px-6 py-4 text-body-md text-primary hover:bg-surface"
+                    class="block border-b border-line px-6 py-4 text-body-lg text-primary hover:bg-surface"
                   >
                     查看全部{{ current.name }} <span aria-hidden="true">→</span>
                   </a>
@@ -82,7 +81,7 @@
                       type="button"
                       [id]="itemId(category.id)"
                       (click)="drillInto(category.id)"
-                      class="flex w-full items-center justify-between border-b border-line px-6 py-4 text-left text-body-md text-primary-dark hover:bg-surface"
+                      class="flex w-full items-center justify-between border-b border-line px-6 py-4 text-left text-body-lg text-primary-dark hover:bg-surface"
                     >
                       <span> {{ category.name }}<span class="sr-only">，查看子分類</span> </span>
                       <app-chevron-down-icon class="-rotate-90 text-muted" />
@@ -91,7 +90,7 @@
                     <a
                       [id]="itemId(category.id)"
                       [routerLink]="['/categories', category.id]"
-                      class="block border-b border-line px-6 py-4 text-body-md text-primary-dark hover:bg-surface"
+                      class="block border-b border-line px-6 py-4 text-body-lg text-primary-dark hover:bg-surface"
                     >
                       {{ category.name }}
                     </a>
