@@ -202,6 +202,18 @@ describe('Header', () => {
     expect(trigger('分類 B').getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('opens the mobile category menu from the menu button', () => {
+    const menuButton = host.querySelector<HTMLButtonElement>('button[aria-label="開啟分類選單"]');
+    expect(menuButton?.getAttribute('aria-haspopup')).toBe('dialog');
+
+    menuButton?.click();
+    TestBed.tick();
+
+    expect(host.querySelector<HTMLDialogElement>('app-mobile-category-menu dialog')?.open).toBe(
+      true,
+    );
+  });
+
   describe('before the categories are ready', () => {
     it('keeps the height of the category row while loading', () => {
       // Like the real store: no tree until the categories arrive.

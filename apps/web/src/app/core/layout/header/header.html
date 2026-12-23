@@ -1,21 +1,36 @@
 <header class="relative bg-white">
-  <!-- Row 1: three equal columns keep the logo centred whatever sits on either side -->
-  <div class="mx-7 grid h-17.5 grid-cols-3 items-center">
-    <div></div>
+  <!-- Row 1. Small screens (Avion's mobile header): logo on the left, icons on the right.
+       Large screens: three equal columns keep the logo centred whatever sits on either side. -->
+  <div class="mx-6 flex h-17.5 items-center justify-between lg:mx-7 lg:grid lg:grid-cols-3">
+    <div class="hidden lg:block"></div>
 
-    <a routerLink="/" class="justify-self-center font-display text-h3 text-ink">Shoply</a>
+    <a routerLink="/" class="font-display text-h3 text-ink lg:justify-self-center">Shoply</a>
 
-    <div class="flex items-center justify-self-end">
+    <div class="flex items-center gap-2 lg:justify-self-end">
       <a routerLink="/cart" aria-label="購物車" class="p-2 text-primary-dark hover:text-primary">
         <app-cart-icon />
       </a>
+      <!-- Small screens only: the category bar below is hidden there -->
+      <button
+        type="button"
+        aria-label="開啟分類選單"
+        aria-haspopup="dialog"
+        (click)="mobileMenu.open()"
+        class="p-2 text-primary-dark hover:text-primary lg:hidden"
+      >
+        <app-menu-icon />
+      </button>
     </div>
   </div>
 
+  <app-mobile-category-menu />
+
   <!-- Row 2: root categories, each opening a mega menu panel below -->
   <!-- Hover opens and closes with a short delay; see CategoryMenuStore -->
+  <!-- Large screens only; small screens use the drawer above -->
   <div
     #menuArea
+    class="hidden lg:block"
     (mouseenter)="menu.keepOpen()"
     (mouseleave)="menu.leave()"
     (focusout)="onFocusOut($event)"

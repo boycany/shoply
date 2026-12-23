@@ -2,9 +2,12 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } fro
 import { RouterLink } from '@angular/router';
 
 import { CartIcon } from '../../../shared/ui/icons/cart-icon';
+import { MenuIcon } from '../../../shared/ui/icons/menu-icon';
 import { CategoriesStore } from '../../../stores/categories.store';
 import { CategoryMegaMenu } from './category-mega-menu';
 import { CategoryMenuStore } from './category-menu.store';
+import { MobileCategoryMenu } from './mobile-category-menu';
+import { MobileMenuStore } from './mobile-menu.store';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,8 +15,8 @@ import { CategoryMenuStore } from './category-menu.store';
     '(document:click)': 'onDocumentClick($event)',
     '(keydown.escape)': 'closeAndFocusTrigger()',
   },
-  imports: [RouterLink, CartIcon, CategoryMegaMenu],
-  providers: [CategoryMenuStore],
+  imports: [RouterLink, CartIcon, CategoryMegaMenu, MenuIcon, MobileCategoryMenu],
+  providers: [CategoryMenuStore, MobileMenuStore],
   selector: 'app-header',
   templateUrl: './header.html',
 })
@@ -25,6 +28,9 @@ export class Header {
 
   /** Open/close state of the mega menu; this component only translates DOM events. */
   protected readonly menu = inject(CategoryMenuStore);
+
+  /** The drawer on small screens; see MobileCategoryMenu. */
+  protected readonly mobileMenu = inject(MobileMenuStore);
 
   protected triggerId(categoryId: string): string {
     return `category-trigger-${categoryId}`;
