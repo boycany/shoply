@@ -21,36 +21,57 @@
     (focusout)="onFocusOut($event)"
   >
     <nav aria-label="商品分類" class="bg-surface py-5">
-      <ul class="flex justify-center gap-11">
-        @for (category of categoriesStore.tree(); track category.id) {
-          @let isExpanded = menu.expandedCategoryId() === category.id;
-          <li (mouseenter)="menu.hover(category.id)">
+      @switch (categoriesStore.loadState()) {
+        @case ('error') {
+          <!-- Same height as the category row, so nothing below moves. The button is a plain text
+               button: Avion's smallest button would make the row taller. -->
+          <div class="flex min-h-6 items-center justify-center gap-3 text-body-sm">
+            <!-- Polite: the header is on every page, and the main content still works -->
+            <p role="status" class="text-muted">分類載入失敗</p>
             <button
               type="button"
-              [id]="triggerId(category.id)"
-              [attr.aria-expanded]="isExpanded"
-              [attr.aria-controls]="isExpanded ? panelId(category.id) : null"
-              (click)="onTriggerClick(category.id, $event)"
-              class="text-body-md text-muted hover:text-primary-dark aria-expanded:text-primary-dark"
+              (click)="categoriesStore.reload()"
+              class="text-primary underline hover:text-primary-dark"
             >
-              {{ category.name }}
+              重試
             </button>
-
-            @if (isExpanded) {
-              <!-- Right after its button so Tab moves straight into the panel.
-                   Positioned against <header> (the nearest positioned ancestor): it spans the full
-                   width like the grey category bar, and overlays the page instead of pushing it down. -->
-              <app-category-mega-menu
-                [attr.id]="panelId(category.id)"
-                [category]="category"
-                (closeRequested)="closeAndFocusTrigger()"
-                [animate.enter]="menu.animateOpen() ? 'motion-safe:animate-panel-in' : ''"
-                class="absolute inset-x-0 top-full z-10"
-              />
-            }
-          </li>
+          </div>
         }
-      </ul>
+        @default {
+          <!-- min-h-6 (one line) keeps the row's height while loading, so the page does not
+               move down when the categories arrive -->
+          <ul class="flex min-h-6 justify-center gap-11">
+            @for (category of categoriesStore.tree(); track category.id) {
+              @let isExpanded = menu.expandedCategoryId() === category.id;
+              <li (mouseenter)="menu.hover(category.id)">
+                <button
+                  type="button"
+                  [id]="triggerId(category.id)"
+                  [attr.aria-expanded]="isExpanded"
+                  [attr.aria-controls]="isExpanded ? panelId(category.id) : null"
+                  (click)="onTriggerClick(category.id, $event)"
+                  class="text-body-md text-muted hover:text-primary-dark aria-expanded:text-primary-dark"
+                >
+                  {{ category.name }}
+                </button>
+
+                @if (isExpanded) {
+                  <!-- Right after its button so Tab moves straight into the panel.
+                       Positioned against <header> (the nearest positioned ancestor): it spans the full
+                       width like the grey category bar, and overlays the page instead of pushing it down. -->
+                  <app-category-mega-menu
+                    [attr.id]="panelId(category.id)"
+                    [category]="category"
+                    (closeRequested)="closeAndFocusTrigger()"
+                    [animate.enter]="menu.animateOpen() ? 'motion-safe:animate-panel-in' : ''"
+                    class="absolute inset-x-0 top-full z-10"
+                  />
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
     </nav>
   </div>
 </header>

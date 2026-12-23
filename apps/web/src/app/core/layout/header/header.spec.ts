@@ -1,8 +1,8 @@
-import { signal } from '@angular/core';
+import { signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { CategoriesStore } from '../../../stores/categories.store';
+import { CategoriesStore, type CategoriesLoadState } from '../../../stores/categories.store';
 import type { CategoryNode } from '../../../stores/category-tree';
 import { HOVER_DELAY_MS } from './category-menu.store';
 import { Header } from './header';
@@ -37,14 +37,20 @@ const TREE: CategoryNode[] = [
 describe('Header', () => {
   let fixture: ComponentFixture<Header>;
   let host: HTMLElement;
+  let tree: WritableSignal<CategoryNode[]>;
+  let loadState: WritableSignal<CategoriesLoadState>;
+  let reload: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    tree = signal(TREE);
+    loadState = signal('ready');
+    reload = vi.fn();
     await TestBed.configureTestingModule({
       imports: [Header],
       providers: [
         provideRouter([]),
         // Loading is covered by the CategoriesStore tests; here the header just needs a tree.
-        { provide: CategoriesStore, useValue: { tree: signal(TREE) } },
+        { provide: CategoriesStore, useValue: { tree, loadState, reload } },
       ],
     }).compileComponents();
 
@@ -194,5 +200,32 @@ describe('Header', () => {
     fixture.detectChanges();
 
     expect(trigger('分類 B').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  describe('before the categories are ready', () => {
+    it('keeps the height of the category row while loading', () => {
+      // Like the real store: no tree until the categories arrive.
+      tree.set([]);
+      loadState.set('loading');
+      fixture.detectChanges();
+
+      expect(host.querySelectorAll('nav button')).toHaveLength(0);
+      // jsdom has no layout, so check the class that reserves one line of height.
+      expect(host.querySelector('nav ul')?.classList).toContain('min-h-6');
+    });
+
+    it('says the categories failed to load and offers a retry', () => {
+      tree.set([]);
+      loadState.set('error');
+      fixture.detectChanges();
+
+      expect(host.querySelector('nav [role="status"]')?.textContent?.trim()).toBe('分類載入失敗');
+      const retry = host.querySelector<HTMLButtonElement>('nav button');
+      expect(retry?.textContent?.trim()).toBe('重試');
+
+      retry?.click();
+
+      expect(reload).toHaveBeenCalledOnce();
+    });
   });
 });

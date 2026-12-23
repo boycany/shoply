@@ -106,4 +106,31 @@ describe('CategoriesStore', () => {
     expect(store.error()).toBeUndefined();
     expect(store.categories()).toEqual(CATEGORIES);
   });
+
+  describe('load state', () => {
+    it('is loading until the response arrives, then ready', async () => {
+      expect(store.loadState()).toBe('loading');
+
+      await respondWith(CATEGORIES);
+
+      expect(store.loadState()).toBe('ready');
+    });
+
+    it('is error when the request fails', async () => {
+      await respondWithServerError();
+
+      expect(store.loadState()).toBe('error');
+    });
+
+    it('is loading again while retrying after a failure', async () => {
+      await respondWithServerError();
+
+      store.reload();
+      TestBed.tick();
+      expect(store.loadState()).toBe('loading');
+
+      await respondWith(CATEGORIES);
+      expect(store.loadState()).toBe('ready');
+    });
+  });
 });

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
@@ -25,6 +26,9 @@ export const MAX_QUANTITY = 20;
 
 /** At or below this stock (but not sold out), the page shows a "僅剩 N 件" hint. */
 export const LOW_STOCK_THRESHOLD = 5;
+
+/** What the page shows. Only one of them at a time. */
+export type ProductPageState = 'loading' | 'ready' | 'notFound' | 'error';
 
 /** Keeps a quantity between 1 and the maximum (1 when nothing can be bought). */
 function clampQuantity(quantity: number, max: number): number {
@@ -54,6 +58,27 @@ export const ProductDetailStore = signalStore(
     product: computed(() => (_productResource.hasValue() ? _productResource.value() : undefined)),
     isLoading: _productResource.isLoading,
     error: _productResource.error,
+  })),
+  withComputed(({ product, isLoading, error }) => ({
+    /**
+     * The checks run in this order on purpose. While reloading, the resource keeps the previous
+     * result, an error included, so isLoading must win over error for a retry to show 'loading'.
+     * HttpErrorResponse has a name and a message, so the resource keeps it as it is instead of
+     * wrapping it.
+     */
+    pageState: computed((): ProductPageState => {
+      if (product()) {
+        return 'ready';
+      }
+      const loadError = error();
+      // Also covers the moment before an ID arrives, when the resource is idle.
+      if (isLoading() || !loadError) {
+        return 'loading';
+      }
+      return loadError instanceof HttpErrorResponse && loadError.status === 404
+        ? 'notFound'
+        : 'error';
+    }),
   })),
   // Recomputed whenever the product changes, so another product starts from its own default.
   withLinkedState(({ product }) => ({
@@ -113,6 +138,11 @@ export const ProductDetailStore = signalStore(
     }),
   })),
   withMethods((store) => ({
+    /** Loads the current product again, e.g. after a load error. */
+    reload(): void {
+      store._productResource.reload();
+    },
+
     /**
      * Pass the page's `id` input signal itself: rxMethod keeps tracking it, so navigating
      * from one product to another (which reuses the page component) loads the new one.

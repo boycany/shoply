@@ -2,11 +2,12 @@ import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 
 import type { Product } from '@shoply/shared-types';
 
 import { ProductDetailPage } from './product-detail-page';
-import { ProductDetailStore } from './product-detail.store';
+import { ProductDetailStore, type ProductPageState } from './product-detail.store';
 
 function product(overrides: Partial<Product> = {}): Product {
   return {
@@ -36,13 +37,15 @@ describe('ProductDetailPage', () => {
   let isSelectedSoldOut: WritableSignal<boolean>;
   let lowStock: WritableSignal<number | undefined>;
   let setQuantity: ReturnType<typeof vi.fn>;
+  let reload: ReturnType<typeof vi.fn>;
 
   /** Renders the page with a fake store; loading and selection are tested in the store. */
-  function render(current: Product): void {
+  function render(current: Product | undefined, pageState: ProductPageState = 'ready'): void {
     selectOption = vi.fn();
     isSelectedSoldOut = signal(false);
     lowStock = signal(undefined);
     setQuantity = vi.fn();
+    reload = vi.fn();
     TestBed.overrideComponent(ProductDetailPage, {
       set: {
         providers: [
@@ -50,9 +53,9 @@ describe('ProductDetailPage', () => {
             provide: ProductDetailStore,
             useValue: {
               product: signal(current),
-              price: signal(current.price),
+              price: signal(current?.price),
               savings: signal(
-                current.originalPrice !== null && current.originalPrice > current.price
+                current?.originalPrice != null && current.originalPrice > current.price
                   ? current.originalPrice - current.price
                   : undefined,
               ),
@@ -72,8 +75,8 @@ describe('ProductDetailPage', () => {
               maxQuantity: signal(20),
               lowStock,
               setQuantity,
-              isLoading: signal(false),
-              error: signal(undefined),
+              pageState: signal(pageState),
+              reload,
               connectProductId: () => undefined,
             },
           },
@@ -83,10 +86,14 @@ describe('ProductDetailPage', () => {
 
     TestBed.configureTestingModule({
       // The fake image URLs below have no preconnect tag in tests; skip NgOptimizedImage's check.
-      providers: [{ provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://example.com'] }],
+      providers: [
+        { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://example.com'] },
+        // For the "回首頁" link on the not found message.
+        provideRouter([]),
+      ],
     });
     fixture = TestBed.createComponent(ProductDetailPage);
-    fixture.componentRef.setInput('id', current.id);
+    fixture.componentRef.setInput('id', current?.id ?? 'p999');
     host = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
   }
@@ -188,5 +195,40 @@ describe('ProductDetailPage', () => {
     render(product());
 
     expect(TestBed.inject(Title).getTitle()).toBe('Nova X5 智慧型手機 | Shoply');
+  });
+
+  describe('before the product is ready', () => {
+    beforeEach(() => {
+      // What the router sets before the page decides; the document is shared between tests.
+      // Set directly: TestBed.inject() here would set up the test module before render()
+      // overrides the component, which TestBed does not allow.
+      document.title = '商品 | Shoply';
+    });
+
+    it('shows a skeleton while loading, announced to screen readers', () => {
+      render(undefined, 'loading');
+
+      expect(host.querySelector('app-product-detail-skeleton')).not.toBeNull();
+      expect(host.querySelector('[role="status"]')?.textContent?.trim()).toBe('商品載入中…');
+      expect(host.querySelector('h1')).toBeNull();
+    });
+
+    it('says the product was not found, and sets that as the title', () => {
+      render(undefined, 'notFound');
+
+      expect(host.querySelector('h1')?.textContent?.trim()).toBe('找不到這個商品');
+      expect(host.querySelector('a')?.getAttribute('href')).toBe('/');
+      expect(TestBed.inject(Title).getTitle()).toBe('找不到商品 | Shoply');
+    });
+
+    it('offers a retry after a load error, keeping the route title', () => {
+      render(undefined, 'error');
+
+      expect(host.querySelector('h1')?.textContent?.trim()).toBe('暫時無法載入');
+      host.querySelector<HTMLButtonElement>('app-load-error button')?.click();
+
+      expect(reload).toHaveBeenCalledOnce();
+      expect(TestBed.inject(Title).getTitle()).toBe('商品 | Shoply');
+    });
   });
 });

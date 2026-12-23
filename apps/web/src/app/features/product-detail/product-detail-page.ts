@@ -3,13 +3,25 @@ import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angu
 
 import { ShoplyTitleStrategy } from '../../core/title/shoply-title-strategy';
 import { Badge } from '../../shared/ui/badge/badge';
+import { LoadError } from '../../shared/ui/load-error/load-error';
+import { NotFound } from '../../shared/ui/not-found/not-found';
 import { QuantitySelect } from '../../shared/ui/quantity-select/quantity-select';
+import { ProductDetailSkeleton } from './product-detail-skeleton';
 import { ProductDetailStore } from './product-detail.store';
 import { VariantSelector } from './variant-selector';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Badge, CurrencyPipe, NgOptimizedImage, QuantitySelect, VariantSelector],
+  imports: [
+    Badge,
+    CurrencyPipe,
+    LoadError,
+    NgOptimizedImage,
+    NotFound,
+    ProductDetailSkeleton,
+    QuantitySelect,
+    VariantSelector,
+  ],
   providers: [ProductDetailStore],
   selector: 'app-product-detail-page',
   templateUrl: './product-detail-page.html',
@@ -29,7 +41,10 @@ export class ProductDetailPage {
       const product = this.store.product();
       if (product) {
         this.titleStrategy.setPageTitle(product.name);
+      } else if (this.store.pageState() === 'notFound') {
+        this.titleStrategy.setPageTitle('找不到商品');
       }
+      // While loading, and after a load error, the route title (商品 | Shoply) stays.
     });
   }
 }

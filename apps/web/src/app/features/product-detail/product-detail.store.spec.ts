@@ -104,6 +104,62 @@ describe('ProductDetailStore', () => {
     expect(store.product()).toBeUndefined();
   });
 
+  describe('page state', () => {
+    it('is loading until the product arrives, then ready', async () => {
+      connect('p001');
+      TestBed.tick();
+      expect(store.pageState()).toBe('loading');
+
+      httpTesting.expectOne('/api/products/p001').flush(product('p001'));
+      await settle();
+
+      expect(store.pageState()).toBe('ready');
+    });
+
+    it('is notFound when the API answers 404', async () => {
+      connect('missing');
+      TestBed.tick();
+
+      httpTesting
+        .expectOne('/api/products/missing')
+        .flush(null, { status: 404, statusText: 'Not Found' });
+      await settle();
+
+      expect(store.pageState()).toBe('notFound');
+    });
+
+    it('is error for any other failure', async () => {
+      connect('p001');
+      TestBed.tick();
+
+      httpTesting
+        .expectOne('/api/products/p001')
+        .flush(null, { status: 500, statusText: 'Internal Server Error' });
+      await settle();
+
+      expect(store.pageState()).toBe('error');
+    });
+
+    it('loads again on reload, showing loading until it succeeds', async () => {
+      connect('p001');
+      TestBed.tick();
+      httpTesting
+        .expectOne('/api/products/p001')
+        .flush(null, { status: 500, statusText: 'Internal Server Error' });
+      await settle();
+
+      store.reload();
+      TestBed.tick();
+      expect(store.pageState()).toBe('loading');
+
+      httpTesting.expectOne('/api/products/p001').flush(product('p001'));
+      await settle();
+
+      expect(store.pageState()).toBe('ready');
+      expect(store.product()?.id).toBe('p001');
+    });
+  });
+
   describe('variant selection', () => {
     /** Connects an ID, answers its request and waits for the store to settle. */
     async function load(body: Product): Promise<void> {

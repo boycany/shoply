@@ -1,91 +1,106 @@
-@if (store.product(); as product) {
-  @let price = store.price();
+@switch (store.pageState()) {
+  @case ('ready') {
+    <!-- Always true here; narrows the type without a non-null assertion -->
+    @if (store.product(); as product) {
+      @let price = store.price();
 
-  <!-- Desktop: Avion "Product Details, Image Boxed" layout on a white background (its grey would
-       merge with the grey category bar). Mobile: the image runs edge to edge. -->
-  <main class="bg-white lg:grid lg:grid-cols-2 lg:gap-16 lg:px-20 lg:py-12.5">
-    <!-- Only the first image for now; thumbnails and a carousel come later -->
-    <div class="relative aspect-square lg:aspect-607/661">
-      <img
-        [ngSrc]="product.images[0]"
-        [alt]="product.name"
-        fill
-        priority
-        sizes="(min-width: 1024px) 50vw, 100vw"
-        class="object-cover"
-      />
-    </div>
-
-    <div class="px-6 py-10 lg:px-0 lg:pt-8 lg:pb-0">
-      <h1 class="font-display text-h1 text-primary-dark">{{ product.name }}</h1>
-
-      @if (product.promoText) {
-        <p class="mt-2 text-body-sm text-primary">{{ product.promoText }}</p>
-      }
-
-      @if (price !== undefined) {
-        @let savings = store.savings();
-
-        <!-- Price block: lines above and below keep it in place whether or not there is a discount -->
-        <div class="mt-6 border-y border-line py-5">
-          @if (savings !== undefined) {
-            <app-badge class="mb-3"
-              >省 {{ savings | currency: 'TWD' : 'symbol' : '1.0-0' }}</app-badge
-            >
-          }
-          <p class="flex items-baseline gap-3">
-            <span class="text-price text-ink">{{
-              price | currency: 'TWD' : 'symbol' : '1.0-0'
-            }}</span>
-            @if (savings !== undefined) {
-              <s class="text-body-md text-muted">
-                <span class="sr-only">原價</span>
-                {{ price + savings | currency: 'TWD' : 'symbol' : '1.0-0' }}
-              </s>
-            }
-          </p>
-          @if (store.isSelectedSoldOut()) {
-            <p class="mt-2 text-body-sm text-primary-dark">此規格已售完</p>
-          }
+      <!-- Desktop: Avion "Product Details, Image Boxed" layout on a white background (its grey would
+           merge with the grey category bar). Mobile: the image runs edge to edge. -->
+      <main class="bg-white lg:grid lg:grid-cols-2 lg:gap-16 lg:px-20 lg:py-12.5">
+        <!-- Only the first image for now; thumbnails and a carousel come later -->
+        <div class="relative aspect-square lg:aspect-607/661">
+          <img
+            [ngSrc]="product.images[0]"
+            [alt]="product.name"
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            class="object-cover"
+          />
         </div>
-      }
 
-      @if (store.optionGroups().length > 0) {
-        <app-variant-selector
-          class="mt-8 block"
-          [groups]="store.optionGroups()"
-          [selected]="store.selectedOptions()"
-          (optionSelected)="store.selectOption($event.key, $event.value)"
-        />
-      }
+        <div class="px-6 py-10 lg:px-0 lg:pt-8 lg:pb-0">
+          <h1 class="font-display text-h1 text-primary-dark">{{ product.name }}</h1>
 
-      <!-- Avion "Amount:" row. The visible label is hidden from screen readers because the
-           dropdown already carries the same accessible name. -->
-      <div class="mt-8 flex items-center gap-5.5">
-        <span class="font-display text-h5 text-primary-dark" aria-hidden="true">數量</span>
-        <app-quantity-select
-          [value]="store.quantity()"
-          [max]="store.maxQuantity()"
-          [disabled]="store.isSelectedSoldOut()"
-          (valueChange)="store.setQuantity($event)"
-        />
-        <!-- Live, so the hint is announced when a variant change makes it appear -->
-        <p class="text-body-sm text-primary" aria-live="polite">
-          @if (store.lowStock(); as stock) {
-            僅剩 {{ stock }} 件
+          @if (product.promoText) {
+            <p class="mt-2 text-body-sm text-primary">{{ product.promoText }}</p>
           }
-        </p>
-      </div>
 
-      <section class="mt-8">
-        <h2 class="font-display text-h5 text-primary-dark">商品說明</h2>
-        <p class="mt-4 text-body-md text-body">{{ product.description }}</p>
-      </section>
-    </div>
-  </main>
-} @else if (store.isLoading()) {
-  <p class="px-10 py-12 text-body-md text-muted">載入中…</p>
-} @else if (store.error()) {
-  <!-- Placeholder: proper error states come in step 2-5 -->
-  <p class="px-10 py-12 text-body-md text-muted">找不到商品</p>
+          @if (price !== undefined) {
+            @let savings = store.savings();
+
+            <!-- Price block: lines above and below keep it in place whether or not there is a discount -->
+            <div class="mt-6 border-y border-line py-5">
+              @if (savings !== undefined) {
+                <app-badge class="mb-3"
+                  >省 {{ savings | currency: 'TWD' : 'symbol' : '1.0-0' }}</app-badge
+                >
+              }
+              <p class="flex items-baseline gap-3">
+                <span class="text-price text-ink">{{
+                  price | currency: 'TWD' : 'symbol' : '1.0-0'
+                }}</span>
+                @if (savings !== undefined) {
+                  <s class="text-body-md text-muted">
+                    <span class="sr-only">原價</span>
+                    {{ price + savings | currency: 'TWD' : 'symbol' : '1.0-0' }}
+                  </s>
+                }
+              </p>
+              @if (store.isSelectedSoldOut()) {
+                <p class="mt-2 text-body-sm text-primary-dark">此規格已售完</p>
+              }
+            </div>
+          }
+
+          @if (store.optionGroups().length > 0) {
+            <app-variant-selector
+              class="mt-8 block"
+              [groups]="store.optionGroups()"
+              [selected]="store.selectedOptions()"
+              (optionSelected)="store.selectOption($event.key, $event.value)"
+            />
+          }
+
+          <!-- Avion "Amount:" row. The visible label is hidden from screen readers because the
+           dropdown already carries the same accessible name. -->
+          <div class="mt-8 flex items-center gap-5.5">
+            <span class="font-display text-h5 text-primary-dark" aria-hidden="true">數量</span>
+            <app-quantity-select
+              [value]="store.quantity()"
+              [max]="store.maxQuantity()"
+              [disabled]="store.isSelectedSoldOut()"
+              (valueChange)="store.setQuantity($event)"
+            />
+            <!-- Live, so the hint is announced when a variant change makes it appear -->
+            <p class="text-body-sm text-primary" aria-live="polite">
+              @if (store.lowStock(); as stock) {
+                僅剩 {{ stock }} 件
+              }
+            </p>
+          </div>
+
+          <section class="mt-8">
+            <h2 class="font-display text-h5 text-primary-dark">商品說明</h2>
+            <p class="mt-4 text-body-md text-body">{{ product.description }}</p>
+          </section>
+        </div>
+      </main>
+    }
+  }
+  @case ('loading') {
+    <main>
+      <app-product-detail-skeleton />
+    </main>
+  }
+  @case ('notFound') {
+    <main>
+      <app-not-found heading="找不到這個商品" message="這個商品可能已經下架，或網址有誤。" />
+    </main>
+  }
+  @case ('error') {
+    <main>
+      <app-load-error (retry)="store.reload()" />
+    </main>
+  }
 }
