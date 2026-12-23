@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { ProductsController } from './products.controller.js';
@@ -24,7 +24,7 @@ const leanProduct: LeanProduct = {
 
 describe('ProductsController', () => {
   let controller: ProductsController;
-  const service = { findById: vi.fn() };
+  const service = { findById: vi.fn(), findPage: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -45,6 +45,30 @@ describe('ProductsController', () => {
     expect(product.id).toBe('p001');
     expect(product).not.toHaveProperty('_id');
     expect(product.createdAt).toBe('2026-11-20T10:00:00.000Z');
+  });
+
+  it('parses the query and returns a page in the API shape, without the relevance score', async () => {
+    const found = { ...leanProduct, score: 4 };
+    service.findPage.mockResolvedValue({ items: [found], total: 21, page: 2, pageSize: 20 });
+
+    const page = await controller.findPage({ q: ' 手機 ', page: '2' });
+
+    expect(service.findPage).toHaveBeenCalledWith({
+      q: '手機',
+      categoryId: null,
+      sort: 'relevance',
+      page: 2,
+      pageSize: 20,
+    });
+    expect(page).toMatchObject({ total: 21, page: 2, pageSize: 20 });
+    expect(page.items[0].id).toBe('p001');
+    expect(page.items[0]).not.toHaveProperty('_id');
+    expect(page.items[0]).not.toHaveProperty('score');
+  });
+
+  it('rejects an invalid query before asking for any product', async () => {
+    await expect(controller.findPage({ page: '0' })).rejects.toBeInstanceOf(BadRequestException);
+    expect(service.findPage).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException when the product does not exist', async () => {
