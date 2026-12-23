@@ -111,6 +111,8 @@ export default defineConfig(
     rules: {
       // NgOptimizedImage (ngSrc) for images: sizing, lazy loading and priority hints.
       '@angular-eslint/template/prefer-ngsrc': 'error',
+      // These components put the text into the link themselves.
+      '@angular-eslint/template/elements-content': ['error', { allowList: ['appLanguageLink'] }],
     },
   },
 

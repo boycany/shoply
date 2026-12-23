@@ -6,6 +6,7 @@
     "start": "ng serve",
     "start:en": "ng serve --configuration development,en --port 4201",
     "build": "ng build",
+    "preview": "ng build && node scripts/preview.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "i18n": "ng extract-i18n && prettier --write src/locale/messages.json"

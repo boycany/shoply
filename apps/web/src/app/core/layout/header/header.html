@@ -2,7 +2,11 @@
   <!-- Row 1. Small screens (Avion's mobile header): logo on the left, icons on the right.
        Large screens: three equal columns keep the logo centred whatever sits on either side. -->
   <div class="mx-6 flex h-17.5 items-center justify-between lg:mx-7 lg:grid lg:grid-cols-3">
-    <div class="hidden lg:block"></div>
+    <!-- Small screens have this link in the category menu -->
+    <a
+      appLanguageLink
+      class="hidden justify-self-start py-2 text-body-sm text-muted hover:text-primary-dark lg:block"
+    ></a>
 
     <!-- eslint-disable-next-line @angular-eslint/template/i18n -- the brand is not translated -->
     <a routerLink="/" class="font-display text-h3 text-ink lg:justify-self-center">Shoply</a>

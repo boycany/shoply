@@ -7,6 +7,7 @@
     "postinstall": "npm run build:types",
     "dev:web": "npm run start -w web",
     "dev:web:en": "npm run start:en -w web",
+    "preview": "npm run preview -w web",
     "dev:api": "npm run start:dev -w api",
     "build:types": "npm run build -w @shoply/shared-types",
     "dev:types": "npm run dev -w @shoply/shared-types",

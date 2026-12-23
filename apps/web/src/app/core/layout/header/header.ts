@@ -7,6 +7,7 @@ import { SearchIcon } from '../../../shared/ui/icons/search-icon';
 import { CategoriesStore } from '../../../stores/categories.store';
 import { CategoryMegaMenu } from './category-mega-menu';
 import { CategoryMenuStore } from './category-menu.store';
+import { LanguageLink } from './language-link';
 import { MobileCategoryMenu } from './mobile-category-menu';
 import { MobileMenuStore } from './mobile-menu.store';
 import { SearchPanel } from './search-panel';
@@ -19,11 +20,12 @@ import { SearchPanelStore } from './search-panel.store';
     '(keydown.escape)': 'closeAndFocusTrigger()',
   },
   imports: [
-    RouterLink,
     CartIcon,
     CategoryMegaMenu,
+    LanguageLink,
     MenuIcon,
     MobileCategoryMenu,
+    RouterLink,
     SearchIcon,
     SearchPanel,
   ],
