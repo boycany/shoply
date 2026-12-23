@@ -1,7 +1,7 @@
 import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 
+import { ShoplyTitleStrategy } from '../../core/title/shoply-title-strategy';
 import { Badge } from '../../shared/ui/badge/badge';
 import { QuantitySelect } from '../../shared/ui/quantity-select/quantity-select';
 import { ProductDetailStore } from './product-detail.store';
@@ -19,7 +19,7 @@ export class ProductDetailPage {
   readonly id = input.required<string>();
 
   protected readonly store = inject(ProductDetailStore);
-  private readonly title = inject(Title);
+  private readonly titleStrategy = inject(ShoplyTitleStrategy);
 
   constructor() {
     this.store.connectProductId(this.id);
@@ -28,7 +28,7 @@ export class ProductDetailPage {
     effect(() => {
       const product = this.store.product();
       if (product) {
-        this.title.setTitle(`${product.name} | Shoply`);
+        this.titleStrategy.setPageTitle(product.name);
       }
     });
   }
