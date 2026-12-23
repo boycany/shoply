@@ -154,6 +154,14 @@ imports stores or components.
 - When a component test is about the component itself, replace the stores it reads
   with fakes (`{ provide: SomeStore, useValue: ... }`). Store behaviour belongs in the
   store's own tests.
+- Keep a fake store's values consistent with each other, as the real store would have
+  them (e.g. `CategoriesStore.tree()` is empty while `loadState()` is `'loading'`). A
+  combination the real store cannot produce makes the test fail, or pass, for nothing.
+- `TestBed.overrideComponent()` and `configureTestingModule()` must come before any
+  `TestBed.inject()`: injecting sets up the test module, and it cannot change after that.
+- `src/test-setup.ts` (angular.json → test → `setupFiles`) fills in what jsdom lacks:
+  `<dialog>`'s `showModal()` and `close()`. Focus trapping, the backdrop and inert page
+  content are not modelled there; check those in a real browser.
 
 ## API and data conventions
 

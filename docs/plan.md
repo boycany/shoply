@@ -80,7 +80,7 @@ Shoply 是一個虛構品牌的電商網站，有兩個目的：
 | 2-4  | 商品詳情頁與規格選擇器（見 [ADR 0017](decisions/0017-product-page-variant-and-purchase-rules.md)） | 已完成   |
 | 2-5  | 錯誤與載入狀態（小步驟見下表）                                                                     | 已完成   |
 | 2-6  | 前端測試：每完成一個功能就補上測試，不留到最後                                                     | 持續進行 |
-| 2-7  | 手機版 header：漢堡選單與逐層進入的分類面板（見 [ADR 0015](decisions/0015-category-mega-menu.md)） | 未開始   |
+| 2-7  | 手機版 header：漢堡選單與逐層進入的分類面板（見 [ADR 0015](decisions/0015-category-mega-menu.md)） | 已完成   |
 
 #### 2-5 的小步驟
 
