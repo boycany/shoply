@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
- * Placeholder until stage 3 builds the real home page with product lists.
- * There is no product list API yet, so the links are written out by hand for manual testing.
+ * Placeholder until the real home page is built. The links are written out by hand, for manual
+ * testing.
  */
 const SAMPLE_PRODUCTS = [
   { id: 'p001', name: 'Nova X5 智慧型手機' },

@@ -15,6 +15,7 @@ Angular 路由的 `title` 可以是字串，也可以是 resolver 函式（`Reso
 - 在 `app.config.ts` 以 `{ provide: TitleStrategy, useExisting: ShoplyTitleStrategy }` 取代 Angular 預設的策略。
 - **路由的 `title` 只寫固定的字串**，要等資料的頁面也先給一個預設標題，例如商品頁是「商品」。
 - **頁面拿到資料後呼叫 `setPageTitle()`** 更新標題，例如商品頁在商品載入後設定商品名稱。
+- **只有 query 參數改變時，保留頁面設定的標題**（2026-12-23 補充）。列表換頁或換排序時，Router 會再次套用路由的標題，但分類名稱沒有變，頁面不會重新設定；所以策略記住目前路徑的標題，路徑改變時才清掉。
 
 ## 理由
 

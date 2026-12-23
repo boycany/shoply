@@ -1,0 +1,64 @@
+@switch (pageState()) {
+  @case ('notFound') {
+    <main>
+      <app-not-found heading="找不到這個分類" message="這個分類可能已經移除，或網址有誤。" />
+    </main>
+  }
+  @case ('error') {
+    <main>
+      <app-load-error (retry)="retry()" />
+    </main>
+  }
+  @default {
+    <main class="px-6 py-8 lg:px-20 lg:py-12">
+      @if (category(); as current) {
+        <nav aria-label="麵包屑">
+          <ol class="flex flex-wrap items-center gap-x-2 text-body-sm text-muted">
+            <li><a routerLink="/" class="hover:text-primary-dark hover:underline">首頁</a></li>
+            @for (ancestor of ancestors(); track ancestor.id) {
+              <li class="flex items-center gap-x-2">
+                <span aria-hidden="true">/</span>
+                <a
+                  [routerLink]="['/categories', ancestor.id]"
+                  class="hover:text-primary-dark hover:underline"
+                  >{{ ancestor.name }}</a
+                >
+              </li>
+            }
+            <li class="flex items-center gap-x-2">
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" class="text-primary-dark">{{ current.name }}</span>
+            </li>
+          </ol>
+        </nav>
+
+        <h1 class="mt-4 font-display text-h2 text-primary-dark lg:text-h1">{{ current.name }}</h1>
+
+        @if (subcategories().length > 0) {
+          <nav aria-label="子分類" class="mt-5">
+            <ul class="flex flex-wrap gap-3">
+              @for (subcategory of subcategories(); track subcategory.id) {
+                <li>
+                  <a
+                    [routerLink]="['/categories', subcategory.id]"
+                    class="block border border-line px-4 py-2 text-body-sm text-primary-dark hover:border-primary hover:text-primary"
+                    >{{ subcategory.name }}</a
+                  >
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+      } @else {
+        <!-- Only on a first visit straight to this page: the categories are still loading -->
+        <div aria-hidden="true" class="motion-safe:animate-pulse">
+          <div class="h-5.25 w-40 bg-surface"></div>
+          <div class="mt-4 h-11.25 w-56 bg-surface lg:h-12.5"></div>
+          <div class="mt-5 h-9.75 w-64 bg-surface"></div>
+        </div>
+      }
+
+      <app-product-list class="mt-8" />
+    </main>
+  }
+}

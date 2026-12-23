@@ -6,10 +6,11 @@ import { LoadError } from './load-error';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LoadError],
-  template: '<app-load-error (retry)="retries.set(retries() + 1)" />',
+  template: '<app-load-error [headingLevel]="level()" (retry)="retries.set(retries() + 1)" />',
 })
 class Host {
   readonly retries = signal(0);
+  readonly level = signal<1 | 2>(1);
 }
 
 describe('LoadError', () => {
@@ -25,6 +26,14 @@ describe('LoadError', () => {
   it('explains that loading failed', () => {
     expect(host.querySelector('h1')?.textContent?.trim()).toBe('暫時無法載入');
     expect(host.textContent).toContain('請稍後再試一次');
+  });
+
+  it('can use an <h2>, for a page that has an <h1> already', () => {
+    fixture.componentInstance.level.set(2);
+    fixture.detectChanges();
+
+    expect(host.querySelector('h1')).toBeNull();
+    expect(host.querySelector('h2')?.textContent?.trim()).toBe('暫時無法載入');
   });
 
   it('is announced to screen readers when it appears', () => {

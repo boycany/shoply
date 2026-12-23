@@ -7,6 +7,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
   },
   {
+    path: 'categories/:id',
+    // Shown while loading; the page replaces it with the category name.
+    title: '商品分類',
+    loadComponent: () =>
+      import('./features/product-list/category-page').then((m) => m.CategoryPage),
+  },
+  {
     path: 'products/:id',
     // Shown while loading; the page replaces it with the product name.
     title: '商品',
