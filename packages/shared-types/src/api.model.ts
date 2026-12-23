@@ -27,3 +27,12 @@ export const SORT_OPTIONS = ['relevance', 'price-asc', 'price-desc', 'newest'] a
 
 /** 把 SORT_OPTIONS 裡的所有值轉換成 union type */
 export type SortOption = (typeof SORT_OPTIONS)[number];
+
+/** The query of `GET /products`. Anything left out uses the API's default. */
+export interface ProductListParams {
+  q?: string;
+  categoryId?: string;
+  sort?: SortOption;
+  page?: number;
+  pageSize?: number;
+}
