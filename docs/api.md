@@ -12,6 +12,19 @@
 
 回傳資料一律使用 `id`，不外洩 MongoDB 的 `_id`。前端也只使用 `id` 呼叫 API，轉換由後端負責。詳見 [ADR 0007](decisions/0007-expose-id-not-mongo-id.md)。
 
+### 語言
+
+有文字內容的 API（商品、分類）接受 `locale` 參數，例如 `GET /products/p001?locale=en`：
+
+| `locale`         | 回傳的語言 |
+| ---------------- | ---------- |
+| 沒有帶，或空字串 | 繁體中文   |
+| `zh-Hant`        | 繁體中文   |
+| `en`             | 英文       |
+| 其他，或重複帶   | 400        |
+
+只影響商品與分類的文字；`message` 等給開發者看的說明固定是英文。詳見 [ADR 0016](decisions/0016-multi-language-support.md)。
+
 ### 分頁格式
 
 分頁 API 統一回傳：
@@ -63,6 +76,7 @@ interface ErrorResponse {
 
 取得單一商品。
 
+- 參數：`locale`（見[語言](#語言)）
 - 回傳：`Product`
 - 錯誤：`404 PRODUCT_NOT_FOUND`
 
@@ -74,6 +88,7 @@ interface ErrorResponse {
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `q`          | 關鍵字搜尋，最多 100 字。比對名稱、品牌、分類名稱與說明；以空白分開的每個詞都要符合。見 [ADR 0019](decisions/0019-product-search-and-relevance.md) |
 | `categoryId` | 分類篩選，包含該分類所有層級的子分類商品                                                                                                           |
+| `locale`     | 回傳的語言（見[語言](#語言)）                                                                                                                      |
 | `ids`        | 以逗號分隔的商品 ID，最多 50 個。依傳入順序回傳，略過不存在的 ID                                                                                   |
 | `sort`       | `relevance`（預設；沒有關鍵字時依銷量）、`price-asc`、`price-desc`、`newest`                                                                       |
 | `page`       | 頁碼，預設 1                                                                                                                                       |
@@ -111,12 +126,14 @@ interface ErrorResponse {
 
 取得所有分類，以扁平陣列回傳。前端需要樹狀結構時自行組成。詳見 [ADR 0009](decisions/0009-flat-category-list.md)。
 
+- 參數：`locale`（見[語言](#語言)）
 - 回傳：`Category[]`
 
 ### `GET /categories/:id`
 
 取得單一分類。
 
+- 參數：`locale`（見[語言](#語言)）
 - 回傳：`Category`
 - 錯誤：`404 CATEGORY_NOT_FOUND`
 

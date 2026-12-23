@@ -42,7 +42,7 @@ describe('ProductsController', () => {
   it('returns the product converted to the API shape', async () => {
     service.findById.mockResolvedValue(leanProduct);
 
-    const product = await controller.findOne('p001');
+    const product = await controller.findOne('p001', 'zh-Hant');
 
     expect(service.findById).toHaveBeenCalledWith('p001');
     expect(product.id).toBe('p001');
@@ -50,11 +50,19 @@ describe('ProductsController', () => {
     expect(product.createdAt).toBe('2026-11-20T10:00:00.000Z');
   });
 
+  it('returns the text in the language of the request', async () => {
+    service.findById.mockResolvedValue(leanProduct);
+    service.findPage.mockResolvedValue({ items: [leanProduct], total: 1, page: 1, pageSize: 20 });
+
+    expect((await controller.findOne('p001', 'en')).name).toBe('Nova X5 Smartphone');
+    expect((await controller.findPage({}, 'en')).items[0].name).toBe('Nova X5 Smartphone');
+  });
+
   it('parses the query and returns a page in the API shape, without the relevance score', async () => {
     const found = { ...leanProduct, score: 4 };
     service.findPage.mockResolvedValue({ items: [found], total: 21, page: 2, pageSize: 20 });
 
-    const page = await controller.findPage({ q: ' 手機 ', page: '2' });
+    const page = await controller.findPage({ q: ' 手機 ', page: '2' }, 'zh-Hant');
 
     expect(service.findPage).toHaveBeenCalledWith({
       q: '手機',
@@ -70,13 +78,15 @@ describe('ProductsController', () => {
   });
 
   it('rejects an invalid query before asking for any product', async () => {
-    await expect(controller.findPage({ page: '0' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(controller.findPage({ page: '0' }, 'zh-Hant')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(service.findPage).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException when the product does not exist', async () => {
     service.findById.mockResolvedValue(null);
 
-    await expect(controller.findOne('p999')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(controller.findOne('p999', 'zh-Hant')).rejects.toBeInstanceOf(NotFoundException);
   });
 });

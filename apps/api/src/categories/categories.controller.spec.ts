@@ -29,15 +29,23 @@ describe('CategoriesController', () => {
   it('returns categories with id instead of _id', async () => {
     service.findAll.mockResolvedValue([earphone]);
 
-    await expect(controller.findAll()).resolves.toEqual([
+    await expect(controller.findAll('zh-Hant')).resolves.toEqual([
       { id: 'c-earphone', name: '耳機', parentId: 'c-av', ancestors: ['c-3c', 'c-av'] },
     ]);
+  });
+
+  it('returns names in the language of the request', async () => {
+    service.findAll.mockResolvedValue([earphone]);
+    service.findById.mockResolvedValue(earphone);
+
+    expect((await controller.findAll('en'))[0].name).toBe('Headphones');
+    expect((await controller.findOne('c-earphone', 'en')).name).toBe('Headphones');
   });
 
   it('returns a single category by id', async () => {
     service.findById.mockResolvedValue(earphone);
 
-    await expect(controller.findOne('c-earphone')).resolves.toEqual({
+    await expect(controller.findOne('c-earphone', 'zh-Hant')).resolves.toEqual({
       id: 'c-earphone',
       name: '耳機',
       parentId: 'c-av',
@@ -48,6 +56,8 @@ describe('CategoriesController', () => {
   it('throws NotFoundException when the category does not exist', async () => {
     service.findById.mockResolvedValue(null);
 
-    await expect(controller.findOne('not-exist')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(controller.findOne('not-exist', 'zh-Hant')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });
