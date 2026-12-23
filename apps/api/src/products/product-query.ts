@@ -1,10 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { SORT_OPTIONS, type SortOption } from '@shoply/shared-types';
+import { MAX_QUERY_LENGTH, SORT_OPTIONS, type SortOption } from '@shoply/shared-types';
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 60;
-export const MAX_QUERY_LENGTH = 100;
 
 /** The query of `GET /products` after parsing: every field has a definite value. */
 export interface ProductQuery {

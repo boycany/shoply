@@ -214,6 +214,40 @@ describe('Header', () => {
     );
   });
 
+  describe('search on small screens', () => {
+    function searchButton(): HTMLButtonElement {
+      return host.querySelector('button[aria-controls="mobile-search"]') as HTMLButtonElement;
+    }
+
+    function openedField(): HTMLInputElement | null {
+      return host.querySelector('#mobile-search input');
+    }
+
+    it('opens the search box from the magnifier button, and closes it again', () => {
+      expect(searchButton().getAttribute('aria-expanded')).toBe('false');
+      expect(openedField()).toBeNull();
+
+      clickWithMouse(searchButton());
+      expect(searchButton().getAttribute('aria-expanded')).toBe('true');
+      expect(openedField()).not.toBeNull();
+
+      clickWithMouse(searchButton());
+      expect(openedField()).toBeNull();
+    });
+
+    it('closes on Escape and returns focus to the button', () => {
+      document.body.append(host);
+      clickWithMouse(searchButton());
+
+      openedField()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(openedField()).toBeNull();
+      expect(document.activeElement).toBe(searchButton());
+      host.remove();
+    });
+  });
+
   describe('before the categories are ready', () => {
     it('keeps the height of the category row while loading', () => {
       // Like the real store: no tree until the categories arrive.

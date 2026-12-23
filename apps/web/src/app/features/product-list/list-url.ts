@@ -1,7 +1,4 @@
-import { SORT_OPTIONS, type SortOption } from '@shoply/shared-types';
-
-/** The longest keyword the API accepts; a longer one would be answered with a 400. */
-export const MAX_KEYWORD_LENGTH = 100;
+import { MAX_QUERY_LENGTH, SORT_OPTIONS, type SortOption } from '@shoply/shared-types';
 
 /**
  * Transforms for the query parameters of a list page (`?q=&sort=&page=`), bound to inputs by
@@ -19,5 +16,5 @@ export function toPageNumber(value: unknown): number {
 }
 
 export function toKeyword(value: unknown): string {
-  return typeof value === 'string' ? value.trim().slice(0, MAX_KEYWORD_LENGTH) : '';
+  return typeof value === 'string' ? value.trim().slice(0, MAX_QUERY_LENGTH) : '';
 }

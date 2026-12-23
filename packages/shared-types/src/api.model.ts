@@ -28,8 +28,12 @@ export const SORT_OPTIONS = ['relevance', 'price-asc', 'price-desc', 'newest'] a
 /** 把 SORT_OPTIONS 裡的所有值轉換成 union type */
 export type SortOption = (typeof SORT_OPTIONS)[number];
 
+/** The longest keyword `GET /products?q=` accepts; a longer one is answered with a 400. */
+export const MAX_QUERY_LENGTH = 100;
+
 /** The query of `GET /products`. Anything left out uses the API's default. */
 export interface ProductListParams {
+  /** At most MAX_QUERY_LENGTH characters. */
   q?: string;
   categoryId?: string;
   sort?: SortOption;

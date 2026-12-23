@@ -1,6 +1,6 @@
-import { SORT_OPTIONS } from '@shoply/shared-types';
+import { MAX_QUERY_LENGTH, SORT_OPTIONS } from '@shoply/shared-types';
 
-import { MAX_KEYWORD_LENGTH, toKeyword, toPageNumber, toSortOption } from './list-url';
+import { toKeyword, toPageNumber, toSortOption } from './list-url';
 
 describe('list URL parameters', () => {
   it.each(SORT_OPTIONS)('accepts the sort "%s"', (sort) => {
@@ -32,6 +32,6 @@ describe('list URL parameters', () => {
   });
 
   it('cuts a keyword that is too long for the API', () => {
-    expect(toKeyword('a'.repeat(MAX_KEYWORD_LENGTH + 1))).toHaveLength(MAX_KEYWORD_LENGTH);
+    expect(toKeyword('a'.repeat(MAX_QUERY_LENGTH + 1))).toHaveLength(MAX_QUERY_LENGTH);
   });
 });

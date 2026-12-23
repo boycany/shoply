@@ -1,13 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { SORT_OPTIONS } from '@shoply/shared-types';
+import { MAX_QUERY_LENGTH, SORT_OPTIONS } from '@shoply/shared-types';
 
-import {
-  DEFAULT_PAGE_SIZE,
-  MAX_PAGE_SIZE,
-  MAX_QUERY_LENGTH,
-  parseProductQuery,
-} from './product-query.js';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, parseProductQuery } from './product-query.js';
 
 describe('parseProductQuery', () => {
   it('uses the defaults when no parameter is given', () => {

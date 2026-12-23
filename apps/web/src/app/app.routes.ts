@@ -21,6 +21,12 @@ export const routes: Routes = [
       import('./features/product-detail/product-detail-page').then((m) => m.ProductDetailPage),
   },
   {
+    path: 'search',
+    // The page adds the keyword.
+    title: '搜尋',
+    loadComponent: () => import('./features/product-list/search-page').then((m) => m.SearchPage),
+  },
+  {
     // Must stay last: the router uses the first route that matches.
     path: '**',
     title: '找不到頁面',
