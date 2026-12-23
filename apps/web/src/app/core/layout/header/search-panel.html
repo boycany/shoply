@@ -1,0 +1,49 @@
+<!-- The browser fires "close" on Escape too, so the store stays in step however it closes. The
+     click handler is for the backdrop only; its keyboard equivalent is Escape. On small screens
+     the panel covers everything, so the backdrop stays transparent and does not flash. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  aria-label="搜尋商品"
+  (close)="panel.close()"
+  (click)="onDialogClick($event)"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 backdrop:bg-transparent motion-safe:animate-menu-open lg:h-fit lg:max-h-dvh lg:backdrop:bg-ink/40 lg:motion-safe:backdrop:animate-fade-in"
+>
+  <!-- Rendered only while open, so the box always starts with the current keyword -->
+  @if (panel.isOpen()) {
+    <div class="relative h-full overflow-y-auto pt-17.5 pb-10 lg:pb-16">
+      <div class="mx-auto max-w-2xl px-6">
+        <!-- First in the DOM: a dialog gives the focus to its first focusable element -->
+        <app-search-box (searched)="panel.close()" />
+
+        <h2 class="mt-8 text-body-sm text-muted">推薦搜尋</h2>
+        <ul class="mt-4 flex flex-wrap gap-3">
+          @for (keyword of keywords; track keyword) {
+            <li>
+              <!-- (click): following the link to the results already on the screen is no navigation,
+                   and would leave the panel open -->
+              <a
+                routerLink="/search"
+                [queryParams]="{ q: keyword }"
+                (click)="panel.close()"
+                class="block border border-line px-4 py-2 text-body-sm text-primary-dark hover:border-primary hover:text-primary"
+                >{{ keyword }}</a
+              >
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Last in the DOM, so Tab goes from the box to the keywords first. Shown at the top right,
+           in line with the header's first row, like the close button of the category menu. -->
+      <button
+        type="button"
+        aria-label="關閉搜尋"
+        (click)="panel.close()"
+        class="absolute top-3.75 right-6 p-2 text-muted hover:text-primary-dark lg:right-7"
+      >
+        <app-close-icon />
+      </button>
+    </div>
+  }
+</dialog>

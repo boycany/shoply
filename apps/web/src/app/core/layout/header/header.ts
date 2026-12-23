@@ -4,13 +4,13 @@ import { RouterLink } from '@angular/router';
 import { CartIcon } from '../../../shared/ui/icons/cart-icon';
 import { MenuIcon } from '../../../shared/ui/icons/menu-icon';
 import { SearchIcon } from '../../../shared/ui/icons/search-icon';
-import { SearchBox } from '../../../shared/ui/search-box/search-box';
 import { CategoriesStore } from '../../../stores/categories.store';
 import { CategoryMegaMenu } from './category-mega-menu';
 import { CategoryMenuStore } from './category-menu.store';
 import { MobileCategoryMenu } from './mobile-category-menu';
 import { MobileMenuStore } from './mobile-menu.store';
-import { MobileSearchStore } from './mobile-search.store';
+import { SearchPanel } from './search-panel';
+import { SearchPanelStore } from './search-panel.store';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,10 +24,10 @@ import { MobileSearchStore } from './mobile-search.store';
     CategoryMegaMenu,
     MenuIcon,
     MobileCategoryMenu,
-    SearchBox,
     SearchIcon,
+    SearchPanel,
   ],
-  providers: [CategoryMenuStore, MobileMenuStore, MobileSearchStore],
+  providers: [CategoryMenuStore, MobileMenuStore, SearchPanelStore],
   selector: 'app-header',
   templateUrl: './header.html',
 })
@@ -43,9 +43,8 @@ export class Header {
   /** The full-screen category menu on small screens; see MobileCategoryMenu. */
   protected readonly mobileMenu = inject(MobileMenuStore);
 
-  /** The search box on small screens, behind the magnifier button. */
-  protected readonly mobileSearch = inject(MobileSearchStore);
-  private readonly searchButton = viewChild.required<ElementRef<HTMLButtonElement>>('searchButton');
+  /** The panel behind the magnifier button; see SearchPanel. */
+  protected readonly searchPanel = inject(SearchPanelStore);
 
   protected triggerId(categoryId: string): string {
     return `category-trigger-${categoryId}`;
@@ -75,11 +74,6 @@ export class Header {
     this.menuArea()
       .nativeElement.querySelector<HTMLButtonElement>(`#${this.triggerId(id)}`)
       ?.focus();
-  }
-
-  protected closeSearchAndFocusButton(): void {
-    this.mobileSearch.close();
-    this.searchButton().nativeElement.focus();
   }
 
   protected onDocumentClick(event: MouseEvent): void {

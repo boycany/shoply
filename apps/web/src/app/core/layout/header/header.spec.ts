@@ -214,38 +214,14 @@ describe('Header', () => {
     );
   });
 
-  describe('search on small screens', () => {
-    function searchButton(): HTMLButtonElement {
-      return host.querySelector('button[aria-controls="mobile-search"]') as HTMLButtonElement;
-    }
+  it('opens the search panel from the magnifier button', () => {
+    const searchButton = host.querySelector<HTMLButtonElement>('button[aria-label="開啟搜尋"]');
+    expect(searchButton?.getAttribute('aria-haspopup')).toBe('dialog');
 
-    function openedField(): HTMLInputElement | null {
-      return host.querySelector('#mobile-search input');
-    }
+    searchButton?.click();
+    TestBed.tick();
 
-    it('opens the search box from the magnifier button, and closes it again', () => {
-      expect(searchButton().getAttribute('aria-expanded')).toBe('false');
-      expect(openedField()).toBeNull();
-
-      clickWithMouse(searchButton());
-      expect(searchButton().getAttribute('aria-expanded')).toBe('true');
-      expect(openedField()).not.toBeNull();
-
-      clickWithMouse(searchButton());
-      expect(openedField()).toBeNull();
-    });
-
-    it('closes on Escape and returns focus to the button', () => {
-      document.body.append(host);
-      clickWithMouse(searchButton());
-
-      openedField()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      fixture.detectChanges();
-
-      expect(openedField()).toBeNull();
-      expect(document.activeElement).toBe(searchButton());
-      host.remove();
-    });
+    expect(host.querySelector<HTMLDialogElement>('app-search-panel dialog')?.open).toBe(true);
   });
 
   describe('before the categories are ready', () => {

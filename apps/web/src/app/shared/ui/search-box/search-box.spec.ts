@@ -9,11 +9,9 @@ import { SearchBox } from './search-box';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SearchBox],
-  template:
-    '<app-search-box [autoFocus]="autoFocus()" (searched)="searches.set(searches() + 1)" />',
+  template: '<app-search-box (searched)="searches.set(searches() + 1)" />',
 })
 class Host {
-  readonly autoFocus = signal(false);
   readonly searches = signal(0);
 }
 
@@ -87,18 +85,5 @@ describe('SearchBox', () => {
     await router.navigateByUrl('/categories/c-3c');
     fixture.detectChanges();
     expect(field().value).toBe('');
-  });
-
-  it('takes the focus when asked to', () => {
-    const focused = TestBed.createComponent(Host);
-    focused.componentInstance.autoFocus.set(true);
-    document.body.append(focused.nativeElement as HTMLElement);
-    focused.detectChanges();
-    TestBed.tick();
-
-    expect(document.activeElement).toBe(
-      (focused.nativeElement as HTMLElement).querySelector('input'),
-    );
-    (focused.nativeElement as HTMLElement).remove();
   });
 });

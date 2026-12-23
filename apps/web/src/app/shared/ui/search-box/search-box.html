@@ -1,23 +1,25 @@
 <form role="search" (submit)="onSubmit($event)" class="relative">
-  <!-- 16px text: iOS zooms in on a field with smaller text. The browser's own clear button is
-       hidden, as it would overlap the search button. -->
+  <!-- Not type="search": there Escape clears the text first, and only a second one would close the
+       panel. The form's role and enterkeyhint keep what matters of a search field. -->
   <input
     #field
-    type="search"
+    type="text"
     name="q"
     aria-label="搜尋商品"
     placeholder="搜尋商品"
     autocomplete="off"
+    enterkeyhint="search"
     [maxLength]="maxLength"
     [value]="text()"
     (input)="onInput($event)"
-    class="w-full appearance-none bg-surface py-2.5 pr-12 pl-4 text-body-md text-primary-dark placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-search-cancel-button]:hidden"
+    class="w-full border-b border-muted bg-transparent py-3 pl-11 font-display text-h3 text-primary-dark outline-none placeholder:text-muted focus:border-primary-dark focus:shadow-[0_1px_0_0_var(--color-primary-dark)] lg:text-h2"
   />
+  <!-- After the field in the DOM, so Tab reaches the field first; shown before it -->
   <button
     type="submit"
     aria-label="搜尋"
-    class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-primary-dark hover:text-primary"
+    class="absolute inset-y-0 left-0 flex w-9 items-center justify-start text-primary-dark hover:text-primary"
   >
-    <app-search-icon />
+    <app-search-icon class="scale-125 origin-left" />
   </button>
 </form>

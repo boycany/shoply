@@ -2,20 +2,17 @@
   <!-- Row 1. Small screens (Avion's mobile header): logo on the left, icons on the right.
        Large screens: three equal columns keep the logo centred whatever sits on either side. -->
   <div class="mx-6 flex h-17.5 items-center justify-between lg:mx-7 lg:grid lg:grid-cols-3">
-    <app-search-box class="hidden max-w-72 lg:block" />
+    <div class="hidden lg:block"></div>
 
     <a routerLink="/" class="font-display text-h3 text-ink lg:justify-self-center">Shoply</a>
 
     <div class="flex items-center gap-2 lg:justify-self-end">
-      <!-- Small screens only: opens the search box below this row -->
       <button
-        #searchButton
         type="button"
-        aria-label="搜尋"
-        aria-controls="mobile-search"
-        [attr.aria-expanded]="mobileSearch.isOpen()"
-        (click)="mobileSearch.toggle()"
-        class="p-2 text-primary-dark hover:text-primary lg:hidden"
+        aria-label="開啟搜尋"
+        aria-haspopup="dialog"
+        (click)="searchPanel.open()"
+        class="p-2 text-primary-dark hover:text-primary"
       >
         <app-search-icon />
       </button>
@@ -35,18 +32,7 @@
     </div>
   </div>
 
-  <!-- Always in the DOM, so that aria-controls has something to point to -->
-  <div id="mobile-search" class="lg:hidden">
-    @if (mobileSearch.isOpen()) {
-      <app-search-box
-        autoFocus
-        (searched)="mobileSearch.close()"
-        (keydown.escape)="closeSearchAndFocusButton()"
-        class="block px-6 pb-4 motion-safe:animate-panel-in"
-      />
-    }
-  </div>
-
+  <app-search-panel />
   <app-mobile-category-menu />
 
   <!-- Row 2: root categories, each opening a mega menu panel below -->

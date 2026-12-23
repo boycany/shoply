@@ -52,6 +52,7 @@
   /* Motion */
   --animate-panel-in: panel-in 250ms ease-out;
   --animate-menu-open: menu-open 300ms ease-out;
+  --animate-fade-in: fade-in 300ms ease-out;
 
   @keyframes panel-in {
     from {
@@ -60,7 +61,7 @@
     }
   }
 
-  /* The mobile category menu unrolls from the top of the screen. Both ends are written out:
+  /* The mobile category menu and the search panel unroll from the top of the screen. Both ends are written out:
      "none" (the value after the animation) cannot be interpolated with inset(), so without
      the "to" step the menu would jump open halfway through instead of unrolling. */
   @keyframes menu-open {
@@ -71,11 +72,23 @@
       clip-path: inset(0);
     }
   }
+
+  /* The backdrop of the search panel on large screens */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* The page behind an open modal dialog (e.g. the mobile category menu) does not scroll */
 html:has(dialog:modal) {
   overflow: hidden;
+}
+
+/* Keeps the room of a visible scrollbar, so the page does not jump sideways when it goes away */
+html {
+  scrollbar-gutter: stable;
 }
 
 /* A thin diagonal line, bottom left to top right, marking a sold-out choice. Muted, so the line keeps a 3:1 contrast

@@ -1,30 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { MobileSearchStore } from './mobile-search.store';
+import { SearchPanelStore } from './search-panel.store';
 
-describe('MobileSearchStore', () => {
-  let store: InstanceType<typeof MobileSearchStore>;
+describe('SearchPanelStore', () => {
+  let store: InstanceType<typeof SearchPanelStore>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MobileSearchStore, provideRouter([{ path: '**', children: [] }])],
+      providers: [SearchPanelStore, provideRouter([{ path: '**', children: [] }])],
     });
-    store = TestBed.inject(MobileSearchStore);
+    store = TestBed.inject(SearchPanelStore);
   });
 
-  it('starts closed and toggles', () => {
+  it('starts closed, opens and closes', () => {
     expect(store.isOpen()).toBe(false);
 
-    store.toggle();
+    store.open();
     expect(store.isOpen()).toBe(true);
 
-    store.toggle();
+    store.close();
     expect(store.isOpen()).toBe(false);
   });
 
   it('closes when a navigation starts', async () => {
-    store.toggle();
+    store.open();
 
     await TestBed.inject(Router).navigateByUrl('/categories/c-3c');
 

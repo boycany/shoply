@@ -1,12 +1,9 @@
 import {
-  afterNextRender,
-  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   inject,
-  input,
   linkedSignal,
   output,
   viewChild,
@@ -27,8 +24,6 @@ import { SearchIcon } from '../icons/search-icon';
   templateUrl: './search-box.html',
 })
 export class SearchBox {
-  /** Puts the cursor in the box as soon as it appears; for a box the user has just opened. */
-  readonly autoFocus = input(false, { transform: booleanAttribute });
   /** A search was submitted, even one for the results already on the screen. */
   readonly searched = output();
 
@@ -51,14 +46,6 @@ export class SearchBox {
 
   /** What is in the box: follows the URL (e.g. the back button) until the user types. */
   protected readonly text = linkedSignal(() => this.currentKeyword());
-
-  constructor() {
-    afterNextRender(() => {
-      if (this.autoFocus()) {
-        this.field().nativeElement.focus();
-      }
-    });
-  }
 
   protected onInput(event: Event): void {
     this.text.set((event.target as HTMLInputElement).value);

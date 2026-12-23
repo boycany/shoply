@@ -5,14 +5,14 @@ import { patchState, signalStore, withHooks, withMethods, withState } from '@ngr
 import { filter } from 'rxjs';
 
 /**
- * Whether the search box of small screens is open. Provided by the Header component, which
- * handles focus; several things close it, so the rules live here (see AGENTS.md).
+ * Whether the search panel is open. Provided by the Header component, whose magnifier button
+ * opens it; SearchPanel handles the dialog. Several things close it, so the rules live here.
  */
-export const MobileSearchStore = signalStore(
+export const SearchPanelStore = signalStore(
   withState({ isOpen: false }),
   withMethods((store) => ({
-    toggle(): void {
-      patchState(store, ({ isOpen }) => ({ isOpen: !isOpen }));
+    open(): void {
+      patchState(store, { isOpen: true });
     },
     close(): void {
       patchState(store, { isOpen: false });
@@ -20,7 +20,7 @@ export const MobileSearchStore = signalStore(
   })),
   withHooks({
     onInit(store) {
-      // Following any link closes it, like the category menus.
+      // A search was submitted or a link followed: close, like the category menus.
       inject(Router)
         .events.pipe(
           filter((event) => event instanceof NavigationStart),
