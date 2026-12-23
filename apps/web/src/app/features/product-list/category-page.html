@@ -1,7 +1,12 @@
 @switch (pageState()) {
   @case ('notFound') {
     <main>
-      <app-not-found heading="找不到這個分類" message="這個分類可能已經移除，或網址有誤。" />
+      <app-not-found
+        heading="找不到這個分類"
+        i18n-heading="@@categories.notFoundHeading"
+        message="這個分類可能已經移除，或網址有誤。"
+        i18n-message="@@categories.notFoundMessage"
+      />
     </main>
   }
   @case ('error') {
@@ -12,9 +17,13 @@
   @default {
     <main class="px-6 py-8 lg:px-20 lg:py-12">
       @if (category(); as current) {
-        <nav aria-label="麵包屑">
+        <nav aria-label="麵包屑" i18n-aria-label="@@categories.breadcrumbs">
           <ol class="flex flex-wrap items-center gap-x-2 text-body-sm text-muted">
-            <li><a routerLink="/" class="hover:text-primary-dark hover:underline">首頁</a></li>
+            <li>
+              <a routerLink="/" class="hover:text-primary-dark hover:underline" i18n="@@common.home"
+                >首頁</a
+              >
+            </li>
             @for (ancestor of ancestors(); track ancestor.id) {
               <li class="flex items-center gap-x-2">
                 <span aria-hidden="true">/</span>
@@ -35,7 +44,7 @@
         <h1 class="mt-4 font-display text-h2 text-primary-dark lg:text-h1">{{ current.name }}</h1>
 
         @if (subcategories().length > 0) {
-          <nav aria-label="子分類" class="mt-5">
+          <nav aria-label="子分類" i18n-aria-label="@@categories.subcategories" class="mt-5">
             <ul class="flex flex-wrap gap-3">
               @for (subcategory of subcategories(); track subcategory.id) {
                 <li>

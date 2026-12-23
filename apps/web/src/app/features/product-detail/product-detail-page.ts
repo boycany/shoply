@@ -43,7 +43,7 @@ export class ProductDetailPage {
       if (product) {
         this.titleStrategy.setPageTitle(product.name);
       } else if (this.store.pageState() === 'notFound') {
-        this.titleStrategy.setPageTitle('找不到商品');
+        this.titleStrategy.setPageTitle($localize`:@@product.notFoundTitle:找不到商品`);
       }
       // While loading, and after a load error, the route title (商品 | Shoply) stays.
     });

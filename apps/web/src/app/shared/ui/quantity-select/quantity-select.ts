@@ -20,7 +20,7 @@ export class QuantitySelect {
   readonly max = input.required<number>();
   readonly disabled = input(false);
   /** Accessible name of the dropdown; it should match the visible label next to it. */
-  readonly label = input('數量');
+  readonly label = input($localize`:@@product.quantity:數量`);
 
   protected readonly options = computed(() =>
     Array.from({ length: Math.max(1, this.max()) }, (_, index) => index + 1),

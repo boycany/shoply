@@ -20,6 +20,10 @@ export class Pagination {
 
   protected readonly items = computed(() => pageItems(this.page(), this.pageCount()));
 
+  protected pageLabel(page: number): string {
+    return $localize`:@@pagination.page:第 ${page}:page: 頁`;
+  }
+
   /** Page 1 has no `page` parameter, so the first page has one URL, not two. */
   protected queryParams(page: number): Params {
     return { page: page === 1 ? null : page };

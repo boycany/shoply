@@ -19,10 +19,10 @@ import { Button } from '../button/button';
     </p>
     <h1 class="mt-6 font-display text-h3 text-primary-dark">{{ heading() }}</h1>
     <p class="mt-3 max-w-sm text-body-md text-body">{{ message() }}</p>
-    <a appButton routerLink="/" class="mt-8">回首頁</a>
+    <a appButton routerLink="/" class="mt-8" i18n="@@notFound.home">回首頁</a>
   `,
 })
 export class NotFound {
-  readonly heading = input('找不到這個頁面');
-  readonly message = input('網址可能有誤，或這個頁面已經不存在了。');
+  readonly heading = input($localize`:@@notFound.heading:找不到這個頁面`);
+  readonly message = input($localize`:@@notFound.message:網址可能有誤，或這個頁面已經不存在了。`);
 }

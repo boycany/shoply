@@ -6,15 +6,17 @@
     <!-- Announces that products are loading, and then how many there are -->
     <p role="status" class="text-body-sm text-muted">
       @if (state === 'loading') {
-        商品載入中…
+        <ng-container i18n="@@productList.loading">商品載入中…</ng-container>
       } @else {
-        共 {{ store.total() }} 件商品
+        <ng-container i18n="@@productList.total">{store.total(), plural,
+          other {共 {{ store.total() | number }} 件商品}
+        }</ng-container>
       }
     </p>
 
     <!-- Avion's "Sorting by" button, as a native <select> -->
     <label class="flex items-center gap-2 text-body-sm text-primary-dark">
-      <span class="sr-only sm:not-sr-only">排序</span>
+      <span class="sr-only sm:not-sr-only" i18n="@@productList.sort">排序</span>
       <span class="relative">
         <select
           (change)="onSortChange($event)"
@@ -79,8 +81,14 @@
   }
   @case ('outOfRange') {
     <div class="flex flex-col items-center px-6 py-20 text-center">
-      <h2 class="font-display text-h3 text-primary-dark">這一頁沒有商品</h2>
-      <p class="mt-3 text-body-md text-body">總共只有 {{ store.pageCount() }} 頁。</p>
+      <h2 class="font-display text-h3 text-primary-dark" i18n="@@productList.outOfRangeHeading">
+        這一頁沒有商品
+      </h2>
+      <p class="mt-3 text-body-md text-body">
+        <ng-container i18n="@@productList.outOfRangeMessage">{store.pageCount(), plural,
+          other {總共只有 {{ store.pageCount() }} 頁。}
+        }</ng-container>
+      </p>
       <a
         appButton
         variant="secondary"
@@ -89,6 +97,7 @@
         [routerLink]="[]"
         [queryParams]="{ page: null }"
         queryParamsHandling="merge"
+        i18n="@@productList.firstPage"
         >回到第 1 頁</a
       >
     </div>

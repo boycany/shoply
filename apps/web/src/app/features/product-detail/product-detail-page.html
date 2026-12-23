@@ -32,19 +32,23 @@
             <!-- Price block: lines above and below keep it in place whether or not there is a discount -->
             <div class="mt-6 border-y border-line py-5">
               @if (savings !== undefined) {
-                <app-badge class="mb-3">省 {{ savings | price }}</app-badge>
+                <app-badge class="mb-3" i18n="@@product.savings"
+                  >省 {{ savings | price }}</app-badge
+                >
               }
               <p class="flex items-baseline gap-3">
                 <span class="text-price text-ink">{{ price | price }}</span>
                 @if (savings !== undefined) {
                   <s class="text-body-md text-muted">
-                    <span class="sr-only">原價</span>
+                    <span class="sr-only" i18n="@@product.originalPrice">原價</span>
                     {{ price + savings | price }}
                   </s>
                 }
               </p>
               @if (store.isSelectedSoldOut()) {
-                <p class="mt-2 text-body-sm text-primary-dark">此規格已售完</p>
+                <p class="mt-2 text-body-sm text-primary-dark" i18n="@@product.optionSoldOut">
+                  此規格已售完
+                </p>
               }
             </div>
           }
@@ -61,7 +65,12 @@
           <!-- Avion "Amount:" row. The visible label is hidden from screen readers because the
            dropdown already carries the same accessible name. -->
           <div class="mt-8 flex items-center gap-5.5">
-            <span class="font-display text-h5 text-primary-dark" aria-hidden="true">數量</span>
+            <span
+              class="font-display text-h5 text-primary-dark"
+              aria-hidden="true"
+              i18n="@@product.quantity"
+              >數量</span
+            >
             <app-quantity-select
               [value]="store.quantity()"
               [max]="store.maxQuantity()"
@@ -71,13 +80,15 @@
             <!-- Live, so the hint is announced when a variant change makes it appear -->
             <p class="text-body-sm text-primary" aria-live="polite">
               @if (store.lowStock(); as stock) {
-                僅剩 {{ stock }} 件
+                <ng-container i18n="@@product.lowStock">僅剩 {{ stock }} 件</ng-container>
               }
             </p>
           </div>
 
           <section class="mt-8">
-            <h2 class="font-display text-h5 text-primary-dark">商品說明</h2>
+            <h2 class="font-display text-h5 text-primary-dark" i18n="@@product.description">
+              商品說明
+            </h2>
             <p class="mt-4 text-body-md text-body">{{ product.description }}</p>
           </section>
         </div>
@@ -91,7 +102,12 @@
   }
   @case ('notFound') {
     <main>
-      <app-not-found heading="找不到這個商品" message="這個商品可能已經下架，或網址有誤。" />
+      <app-not-found
+        heading="找不到這個商品"
+        i18n-heading="@@product.notFoundHeading"
+        message="這個商品可能已經下架，或網址有誤。"
+        i18n-message="@@product.notFoundMessage"
+      />
     </main>
   }
   @case ('error') {

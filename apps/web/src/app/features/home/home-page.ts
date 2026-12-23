@@ -6,10 +6,10 @@ import { RouterLink } from '@angular/router';
  * testing.
  */
 const SAMPLE_PRODUCTS = [
-  { id: 'p001', name: 'Nova X5 智慧型手機' },
-  { id: 'p002', name: 'Nova Tab 11 平板電腦' },
-  { id: 'p003', name: 'AirBeat 降噪無線耳機' },
-  { id: 'p004', name: 'BoomCube 藍牙喇叭' },
+  { id: 'p001', name: 'Nova X5' },
+  { id: 'p002', name: 'Nova Tab 11' },
+  { id: 'p003', name: 'AirBeat' },
+  { id: 'p004', name: 'BoomCube' },
 ] as const;
 
 @Component({
@@ -18,7 +18,7 @@ const SAMPLE_PRODUCTS = [
   selector: 'app-home-page',
   template: `
     <main class="px-7 py-12 lg:px-20">
-      <h1 class="font-display text-h2 text-primary-dark">首頁</h1>
+      <h1 class="font-display text-h2 text-primary-dark" i18n="@@common.home">首頁</h1>
       <ul class="mt-6 space-y-2">
         @for (product of products; track product.id) {
           <li>

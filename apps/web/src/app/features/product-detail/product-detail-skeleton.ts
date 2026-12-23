@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   host: { class: 'block' },
   selector: 'app-product-detail-skeleton',
   template: `
-    <p class="sr-only" role="status">商品載入中…</p>
+    <p class="sr-only" role="status" i18n="@@product.loading">商品載入中…</p>
 
     <!-- Pulses only for users who have not asked for reduced motion -->
     <div

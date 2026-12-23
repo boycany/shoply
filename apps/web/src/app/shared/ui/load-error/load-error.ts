@@ -27,15 +27,18 @@ import { RefreshPictogram } from '../pictograms/refresh-pictogram';
       size="small"
       class="mt-8"
       (click)="retry.emit()"
+      i18n="@@common.retry"
     >
       重試
     </button>
   `,
 })
 export class LoadError {
-  readonly heading = input('暫時無法載入');
+  readonly heading = input($localize`:@@loadError.heading:暫時無法載入`);
   /** 2 when the page already has an <h1> of its own. */
   readonly headingLevel = input<1 | 2>(1);
-  readonly message = input('可能是網路不穩，或伺服器忙碌中。請稍後再試一次。');
+  readonly message = input(
+    $localize`:@@loadError.message:可能是網路不穩，或伺服器忙碌中。請稍後再試一次。`,
+  );
   readonly retry = output();
 }

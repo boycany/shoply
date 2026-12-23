@@ -9,7 +9,9 @@
         <!-- Separate elements, so the line break between them is not rendered as a space -->
         <span>{{ optionLabel(group.key) }}</span>
         @if (current) {
-          <span class="text-body-sm text-muted">：{{ current }}</span>
+          <span class="text-body-sm text-muted" i18n="@@product.selectedOption"
+            >：{{ current }}</span
+          >
         }
       </legend>
 
@@ -35,7 +37,7 @@
               <span [class.text-muted]="soldOut">{{ choice.value }}</span>
               @if (soldOut) {
                 <!-- The lighter colour is visual only, so screen readers get the reason in words -->
-                <span class="sr-only">已售完</span>
+                <span class="sr-only" i18n="@@product.soldOut">已售完</span>
               }
             </span>
           </label>

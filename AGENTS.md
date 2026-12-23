@@ -150,6 +150,10 @@ English at `/en/`. See `docs/decisions/0016-multi-language-support.md`.
   order differs between languages.
 - After adding or changing text, run `npm run i18n` and update `messages.en.json` as well. A
   missing translation fails the build, but changed Chinese text does not.
+- ESLint reports text and attributes without a mark, and `messages.spec.ts` compares the two
+  message files (same IDs and placeholders).
+- An ICU plural must be the only content of the marked element, with the whole sentence in
+  each branch. Otherwise it becomes a second message without an ID.
 - Prices go through the `price` pipe, other numbers and dates through Angular's own pipes, so
   both languages format them correctly.
 - Unit tests run on the source text, so they check Traditional Chinese.

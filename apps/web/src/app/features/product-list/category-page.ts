@@ -63,7 +63,7 @@ export class CategoryPage {
       if (category) {
         this.titleStrategy.setPageTitle(category.name);
       } else if (this.pageState() === 'notFound') {
-        this.titleStrategy.setPageTitle('找不到分類');
+        this.titleStrategy.setPageTitle($localize`:@@categories.notFoundTitle:找不到分類`);
       }
     });
   }

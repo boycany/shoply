@@ -18,6 +18,7 @@
           <button
             type="button"
             aria-label="返回上一層"
+            i18n-aria-label="@@categories.back"
             (click)="back()"
             class="-ml-2 p-2 text-primary-dark hover:text-primary"
           >
@@ -33,11 +34,16 @@
           autofocus
           class="flex-1 font-display text-h4 text-primary-dark outline-none"
         >
-          {{ current?.name ?? '商品分類' }}
+          @if (current) {
+            {{ current.name }}
+          } @else {
+            <ng-container i18n="@@categories.title">商品分類</ng-container>
+          }
         </h2>
         <button
           type="button"
           aria-label="關閉分類選單"
+          i18n-aria-label="@@categories.closeMenu"
           (click)="menu.close()"
           class="p-2 text-muted hover:text-primary-dark"
         >
@@ -48,15 +54,18 @@
       <nav aria-labelledby="mobile-menu-title" class="flex-1 overflow-y-auto">
         @switch (categories.loadState()) {
           @case ('loading') {
-            <p role="status" class="px-6 py-4 text-body-sm text-muted">分類載入中…</p>
+            <p role="status" class="px-6 py-4 text-body-sm text-muted" i18n="@@categories.loading">
+              分類載入中…
+            </p>
           }
           @case ('error') {
             <div class="flex items-center gap-3 px-6 py-4 text-body-sm">
-              <p role="status" class="text-muted">分類載入失敗</p>
+              <p role="status" class="text-muted" i18n="@@categories.loadError">分類載入失敗</p>
               <button
                 type="button"
                 (click)="categories.reload()"
                 class="text-primary underline hover:text-primary-dark"
+                i18n="@@common.retry"
               >
                 重試
               </button>
@@ -69,9 +78,9 @@
                   <a
                     [routerLink]="['/categories', current.id]"
                     class="block border-b border-line px-6 py-4 text-body-lg text-primary hover:bg-surface"
+                    i18n="@@categories.viewAll"
+                    >查看全部{{ current.name }} <span aria-hidden="true">→</span></a
                   >
-                    查看全部{{ current.name }} <span aria-hidden="true">→</span>
-                  </a>
                 </li>
               }
               @for (category of menu.items(); track category.id) {
@@ -83,7 +92,12 @@
                       (click)="drillInto(category.id)"
                       class="flex w-full items-center justify-between border-b border-line px-6 py-4 text-left text-body-lg text-primary-dark hover:bg-surface"
                     >
-                      <span> {{ category.name }}<span class="sr-only">，查看子分類</span> </span>
+                      <span>
+                        {{ category.name
+                        }}<span class="sr-only" i18n="@@categories.viewSubcategories"
+                          >，查看子分類</span
+                        >
+                      </span>
                       <app-chevron-down-icon class="-rotate-90 text-muted" />
                     </button>
                   } @else {

@@ -1,5 +1,5 @@
 @if (pageCount() > 1) {
-  <nav aria-label="分頁">
+  <nav aria-label="分頁" i18n-aria-label="@@pagination.title">
     <!-- Equal columns of at most 36px that shrink together, so nine of them still fit on a 320px
          screen (about 30px each, above the 24px minimum target size of WCAG 2.5.8) -->
     <ul class="flex items-center justify-center text-body-md text-primary-dark sm:gap-1">
@@ -12,6 +12,7 @@
             queryParamsHandling="merge"
             rel="prev"
             aria-label="上一頁"
+            i18n-aria-label="@@pagination.previous"
             class="flex h-9 items-center justify-center hover:bg-line sm:h-10"
           >
             <app-chevron-down-icon class="rotate-90" />
@@ -34,7 +35,7 @@
               [routerLink]="[]"
               [queryParams]="queryParams(item)"
               queryParamsHandling="merge"
-              [attr.aria-label]="'第 ' + item + ' 頁'"
+              [attr.aria-label]="pageLabel(item)"
               [attr.aria-current]="item === page() ? 'page' : null"
               class="flex h-9 items-center justify-center hover:bg-line aria-[current=page]:bg-primary-dark aria-[current=page]:text-white sm:h-10"
               >{{ item }}</a
@@ -51,6 +52,7 @@
             queryParamsHandling="merge"
             rel="next"
             aria-label="下一頁"
+            i18n-aria-label="@@pagination.next"
             class="flex h-9 items-center justify-center hover:bg-line sm:h-10"
           >
             <app-chevron-down-icon class="-rotate-90" />

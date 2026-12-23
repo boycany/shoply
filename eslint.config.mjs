@@ -114,6 +114,39 @@ export default defineConfig(
     },
   },
 
+  // Text without an i18n mark is no missing translation to the build: it would show up in
+  // Traditional Chinese on the English site.
+  {
+    files: ['apps/web/src/app/**/*.html'],
+    ignores: ['**/*.spec.ts/**'],
+    rules: {
+      '@angular-eslint/template/i18n': [
+        'error',
+        {
+          checkDuplicateId: false,
+          // Attributes whose value is not text for people; add new ones here.
+          ignoreAttributes: [
+            'aria-current',
+            'aria-haspopup',
+            'aria-labelledby',
+            'aria-live',
+            'd',
+            'enterkeyhint',
+            'fill',
+            'queryParamsHandling',
+            'rel',
+            'routerLink',
+            'size',
+            'sizes',
+            'variant',
+            'viewBox',
+            'xmlns',
+          ],
+        },
+      ],
+    },
+  },
+
   // The API and plain config scripts run on Node.js.
   {
     files: ['apps/api/**/*.ts', '**/*.{js,mjs,cjs}'],

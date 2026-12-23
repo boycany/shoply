@@ -35,6 +35,7 @@
 - 原文（中文）直接寫在程式中，每段文字都有自訂 ID，例如 `i18n="@@header.cart"`。ID 是「範圍.名稱」，多處共用的放在 `common`。沒有自訂 ID 時，Angular 以原文計算 ID，修改中文就會失去對應的英文。
 - 翻譯檔是 `apps/web/src/locale/messages.en.json`；`messages.json` 是由 `npm run i18n` 抽出的原文，不要手動修改。
 - **漏翻會讓打包失敗**（`i18nMissingTranslation: error`），英文版不會混入中文。
+- 沒有標記的文字不算漏翻，打包不會發現，所以由 ESLint 檢查；翻譯檔的 ID 與變數是否一致由 `messages.spec.ts` 檢查。
 - 價格在兩種語言都顯示 `NT$`（`PricePipe`）。Angular 在 `zh-Hant` 預設只顯示 `$`。
 
 ### API：`?locale=en`

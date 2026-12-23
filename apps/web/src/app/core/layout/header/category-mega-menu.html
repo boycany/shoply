@@ -33,15 +33,16 @@
     <a
       [routerLink]="['/categories', category().id]"
       class="text-body-sm text-primary-dark underline-offset-4 hover:underline"
+      i18n="@@categories.viewAll"
+      >查看全部{{ category().name }} <span aria-hidden="true">→</span></a
     >
-      查看全部{{ category().name }} <span aria-hidden="true">→</span>
-    </a>
   </div>
 
   <!-- Last in the DOM so Tab reaches the category links first; shown at the top right -->
   <button
     type="button"
     aria-label="關閉分類選單"
+    i18n-aria-label="@@categories.closeMenu"
     (click)="closeRequested.emit()"
     class="absolute top-6 right-7 p-2 text-muted hover:text-primary-dark"
   >
