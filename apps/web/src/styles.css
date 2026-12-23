@@ -16,6 +16,7 @@
   --color-ink: #22202e; /* Logo */
   --color-muted: #726e8d; /* Secondary text, nav links */
   --color-body: #505977; /* Body copy, e.g. product description */
+  --color-primary-darker: #1e193e; /* Primary button hover */
 
   /* 字級 */
   --text-h1: 2.25rem; /* 36px */

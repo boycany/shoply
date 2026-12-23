@@ -120,6 +120,11 @@ imports stores or components.
   developer before deciding. A single simple flag can stay a signal in the
   component; rules such as delays, cancellation or several triggers usually belong
   in a store.
+- **Shared UI: compare the options first.** Before writing a shared component, compare an
+  element-selector component (`<app-badge>`), an attribute-selector component
+  (`<button appButton>`) and an attribute directive, and present the pros and cons to the
+  developer. When a native element fits (button, a, input, select), keep it, to preserve its
+  semantics, keyboard behaviour and accessibility.
 - **Stores never touch the DOM** (`ElementRef`, `document`). Components handle DOM
   events and DOM lookups, then call store methods.
 - Members starting with `_` are private to a `signalStore`.
