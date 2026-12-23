@@ -38,4 +38,26 @@ describe('CategoriesService', () => {
 
     await expect(service.findById('not-exist')).resolves.toBeNull();
   });
+
+  it('finds the category and everything under it, reading only the IDs', async () => {
+    model.find.mockReturnValue({
+      lean: () => ({ exec: () => Promise.resolve([{ _id: 'c-phone' }, { _id: 'c-smartphone' }]) }),
+    });
+
+    const ids = await service.findSelfAndDescendantIds('c-phone');
+
+    expect(model.find).toHaveBeenCalledWith(
+      { $or: [{ _id: 'c-phone' }, { ancestors: 'c-phone' }] },
+      { _id: 1 },
+    );
+    expect(ids).toEqual(['c-phone', 'c-smartphone']);
+  });
+
+  it('returns no IDs when the category does not exist', async () => {
+    model.find.mockReturnValue({
+      lean: () => ({ exec: () => Promise.resolve([]) }),
+    });
+
+    await expect(service.findSelfAndDescendantIds('not-exist')).resolves.toEqual([]);
+  });
 });

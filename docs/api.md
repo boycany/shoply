@@ -89,6 +89,7 @@ interface ErrorResponse {
 - 同一個參數出現兩次（例如 `?page=1&page=2`）回 400。
 - 不認得的參數（例如行銷工具加上的 `utm_source`）直接忽略。
 - 頁碼超過最後一頁時不是錯誤，回傳空的 `items`。
+- `categoryId` 不存在時不是錯誤，回傳空的 `items`，`total` 為 0。
 - 錯誤回應的格式在階段 5 統一（`code: VALIDATION_FAILED`）；在那之前是 NestJS 預設的 400 格式。
 
 `ids` 與其他篩選條件同時使用時的行為待定。

@@ -16,5 +16,6 @@ import { CategoryEntity, CategorySchema } from './schemas/category.schema.js';
   ],
   controllers: [CategoriesController],
   providers: [CategoriesService],
+  exports: [CategoriesService],
 })
 export class CategoriesModule {}

@@ -17,4 +17,13 @@ export class CategoriesService {
   findById(id: string): Promise<CategoryEntity | null> {
     return this.categoryModel.findById(id).lean<CategoryEntity>().exec();
   }
+
+  /** The category and every category under it, at any depth; empty when it does not exist. */
+  async findSelfAndDescendantIds(id: string): Promise<string[]> {
+    const categories = await this.categoryModel
+      .find({ $or: [{ _id: id }, { ancestors: id }] }, { _id: 1 })
+      .lean<{ _id: string }[]>()
+      .exec();
+    return categories.map((category) => category._id);
+  }
 }
