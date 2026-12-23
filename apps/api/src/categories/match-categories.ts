@@ -8,7 +8,7 @@ export function matchCategoryIds(categories: CategoryEntity[], text: string): st
   const needle = text.toLowerCase();
   const matched = new Set(
     categories
-      .filter((category) => category.name.toLowerCase().includes(needle))
+      .filter((category) => category.name['zh-Hant'].toLowerCase().includes(needle))
       .map((category) => category._id),
   );
 

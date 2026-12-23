@@ -4,18 +4,21 @@ import { Test } from '@nestjs/testing';
 import { ProductsController } from './products.controller.js';
 import { LeanProduct, ProductsService } from './products.service.js';
 
+const black = { 'zh-Hant': '曜石黑', en: 'Obsidian Black' };
+
 const leanProduct: LeanProduct = {
   _id: 'p001',
-  name: 'Nova X5 智慧型手機',
+  name: { 'zh-Hant': 'Nova X5 智慧型手機', en: 'Nova X5 Smartphone' },
   brand: 'Nova',
   promoText: null,
-  description: 'A product for tests.',
+  description: { 'zh-Hant': '測試商品。', en: 'A product for tests.' },
+  highlights: [],
   images: [],
   categoryId: 'c-smartphone',
   price: 24900,
   originalPrice: null,
   tags: [],
-  variants: [{ sku: 'p001-blk-128', options: { color: '曜石黑' }, stock: 12 }],
+  variants: [{ sku: 'p001-blk-128', options: { color: black }, stock: 12 }],
   rating: 4.6,
   reviewCount: 328,
   soldCount: 1520,

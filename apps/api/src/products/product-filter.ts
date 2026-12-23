@@ -29,10 +29,10 @@ export function buildProductFilter({
     // MongoDB rejects an empty $and, so it is only added when there are words.
     filter.$and = terms.map(({ pattern, categoryIds: matching }) => ({
       $or: [
-        { name: pattern },
+        { 'name.zh-Hant': pattern },
         { brand: pattern },
         { categoryId: { $in: matching } },
-        { description: pattern },
+        { 'description.zh-Hant': pattern },
       ],
     }));
   }

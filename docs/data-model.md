@@ -30,15 +30,26 @@ MongoDB 與關聯式資料庫的思考方式不同：**先想頁面怎麼讀取�
 
 首頁區塊設定與前端紀錄的儲存方式待定。
 
+## 需要翻譯的文字
+
+```ts
+type LocalizedText = Record<Locale, string>; // { 'zh-Hant': '曜石黑', en: 'Obsidian Black' }
+```
+
+兩種語言存在同一筆資料中，都是必填。API 只回傳其中一種語言的字串。詳見 [ADR 0016](decisions/0016-multi-language-support.md)。
+
+seed 中以 `text('曜石黑', 'Obsidian Black')` 填寫；兩種語言相同的文字（例如 `128GB`）只寫一次。漏寫英文時 seed 會失敗。
+
 ## Product
 
 ```ts
 interface Product {
   _id: string;
-  name: string;
-  brand: string;
-  promoText: string | null; // 促銷標語
-  description: string;
+  name: LocalizedText;
+  brand: string; // 品牌名稱不翻譯
+  promoText: LocalizedText | null; // 促銷標語
+  description: LocalizedText;
+  highlights: LocalizedText[]; // 商品賣點，seed 中每個商品三條
   images: string[];
   categoryId: string; // 參照 categories
   price: number; // 售價，等於最低的規格價格
@@ -53,12 +64,12 @@ interface Product {
 
 interface ProductTag {
   type: string; // 標籤種類清單待定
-  label: string;
+  label: LocalizedText;
 }
 
 interface Variant {
   sku: string; // 例如 "p001-black"
-  options: Record<string, string>; // 例如 { 顏色: "黑", 容量: "128G" }
+  options: Record<string, LocalizedText>; // key 固定用英文，例如 color、capacity
   price?: number; // 規格有不同價格時填寫，未填則使用 Product.price
   stock: number;
 }
@@ -81,13 +92,13 @@ interface Variant {
 ```ts
 interface Category {
   _id: string;
-  name: string;
+  name: LocalizedText;
   parentId: string | null; // 上一層分類；最上層為 null
   ancestors: string[]; // 由上而下的所有祖先分類 ID
 }
 ```
 
-範例：
+範例（`name` 只列出中文）：
 
 ```json
 { "_id": "c-3c",       "name": "3C 家電",  "parentId": null,   "ancestors": [] }

@@ -16,6 +16,7 @@ function product(overrides: Partial<Product> = {}): Product {
     brand: 'Nova',
     promoText: '限時加贈原廠保護殼',
     description: '6.5 吋螢幕、三鏡頭相機。',
+    highlights: [],
     images: ['https://example.com/p001-1.jpg'],
     categoryId: 'c-smartphone',
     price: 24900,

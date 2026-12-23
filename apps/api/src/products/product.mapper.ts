@@ -1,20 +1,22 @@
-import type { Product, Variant } from '@shoply/shared-types';
+import type { Locale, Product, Variant } from '@shoply/shared-types';
 
 import type { LeanProduct } from './products.service.js';
 
-export function toProduct(entity: LeanProduct): Product {
+/** The database document as the API shows it: with `id`, and the text in one language. */
+export function toProduct(entity: LeanProduct, locale: Locale): Product {
   return {
     id: entity._id,
-    name: entity.name,
+    name: entity.name[locale],
     brand: entity.brand,
-    promoText: entity.promoText,
-    description: entity.description,
+    promoText: entity.promoText?.[locale] ?? null,
+    description: entity.description[locale],
+    highlights: entity.highlights.map((highlight) => highlight[locale]),
     images: entity.images,
     categoryId: entity.categoryId,
     price: entity.price,
     originalPrice: entity.originalPrice,
-    tags: entity.tags.map((tag) => ({ type: tag.type, label: tag.label })),
-    variants: entity.variants.map(toVariant),
+    tags: entity.tags.map((tag) => ({ type: tag.type, label: tag.label[locale] })),
+    variants: entity.variants.map((variant) => toVariant(variant, locale)),
     rating: entity.rating,
     reviewCount: entity.reviewCount,
     soldCount: entity.soldCount,
@@ -22,10 +24,11 @@ export function toProduct(entity: LeanProduct): Product {
   };
 }
 
-function toVariant(variant: LeanProduct['variants'][number]): Variant {
+function toVariant(variant: LeanProduct['variants'][number], locale: Locale): Variant {
+  const options = Object.entries(variant.options).map(([key, value]) => [key, value[locale]]);
   return {
     sku: variant.sku,
-    options: { ...variant.options },
+    options: Object.fromEntries(options),
     price: variant.price,
     stock: variant.stock,
   };

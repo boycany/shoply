@@ -195,8 +195,10 @@ These are decided. Changing one requires updating the docs and an ADR.
 - Errors always use `ErrorResponse` (`statusCode`, `code`, `message`, `details`,
   `requestId`). Paginated lists use `Page<T>`.
 - Dates in API types are ISO strings, not `Date`.
-- Variant `options` keys are English (`color`, `capacity`); values are display text
-  in Traditional Chinese.
+- Product and category text is stored in every language as `LocalizedText`; the API returns
+  one language as plain strings. In the seeds, write `text('曜石黑', 'Obsidian Black')`.
+- Variant `options` keys are English (`color`, `capacity`) and never translated; values are
+  display text.
 - A SKU is globally unique and stable. Never derive it from display labels.
 - The cart is identified by an httpOnly cookie. Never put the cart id in a URL, a
   request body or a response.

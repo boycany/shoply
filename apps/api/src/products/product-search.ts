@@ -59,11 +59,14 @@ function termScore({ pattern, categoryIds }: SearchTerm): Expression {
   return {
     $switch: {
       branches: [
-        { case: { $regexMatch: { input: '$name', regex: pattern } }, then: FIELD_SCORES.name },
+        {
+          case: { $regexMatch: { input: '$name.zh-Hant', regex: pattern } },
+          then: FIELD_SCORES.name,
+        },
         { case: { $regexMatch: { input: '$brand', regex: pattern } }, then: FIELD_SCORES.brand },
         { case: { $in: ['$categoryId', categoryIds] }, then: FIELD_SCORES.category },
         {
-          case: { $regexMatch: { input: '$description', regex: pattern } },
+          case: { $regexMatch: { input: '$description.zh-Hant', regex: pattern } },
           then: FIELD_SCORES.description,
         },
       ],

@@ -1,6 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
+import { LocalizedText, LocalizedTextSchema } from '../../localization/localized-text.schema.js';
+
 // --- child schema: variant ---
 
 @Schema({ _id: false })
@@ -8,8 +10,9 @@ export class VariantEntity {
   @Prop({ required: true, unique: true })
   sku: string;
 
-  @Prop({ type: Map, of: String, required: true })
-  options: Map<string, string>;
+  /** Keys are English and stay the same; only the values are translated. */
+  @Prop({ type: Map, of: LocalizedTextSchema, required: true })
+  options: Map<string, LocalizedText>;
 
   @Prop()
   price?: number;
@@ -27,8 +30,8 @@ export class ProductTagEntity {
   @Prop({ required: true })
   type: string;
 
-  @Prop({ required: true })
-  label: string;
+  @Prop({ type: LocalizedTextSchema, required: true })
+  label: LocalizedText;
 }
 
 const ProductTagSchema = SchemaFactory.createForClass(ProductTagEntity);
@@ -40,17 +43,21 @@ export class ProductEntity {
   @Prop({ type: String, required: true })
   _id: string;
 
-  @Prop({ required: true })
-  name: string;
+  @Prop({ type: LocalizedTextSchema, required: true })
+  name: LocalizedText;
 
+  /** Brand names are not translated. */
   @Prop({ required: true })
   brand: string;
 
-  @Prop({ type: String, default: null })
-  promoText: string | null;
+  @Prop({ type: LocalizedTextSchema, default: null })
+  promoText: LocalizedText | null;
 
-  @Prop({ required: true })
-  description: string;
+  @Prop({ type: LocalizedTextSchema, required: true })
+  description: LocalizedText;
+
+  @Prop({ type: [LocalizedTextSchema], default: [] })
+  highlights: LocalizedText[];
 
   @Prop({ type: [String], default: [] })
   images: string[];

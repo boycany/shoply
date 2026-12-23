@@ -1,13 +1,15 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
+import { LocalizedText, LocalizedTextSchema } from '../../localization/localized-text.schema.js';
+
 @Schema({ collection: 'categories', versionKey: false })
 export class CategoryEntity {
   @Prop({ type: String, required: true })
   _id: string;
 
-  @Prop({ required: true })
-  name: string;
+  @Prop({ type: LocalizedTextSchema, required: true })
+  name: LocalizedText;
 
   @Prop({ type: String, default: null, index: true })
   parentId: string | null;

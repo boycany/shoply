@@ -7,7 +7,7 @@ import { CategoryEntity } from './schemas/category.schema.js';
 
 const earphone: CategoryEntity = {
   _id: 'c-earphone',
-  name: '耳機',
+  name: { 'zh-Hant': '耳機', en: 'Headphones' },
   parentId: 'c-av',
   ancestors: ['c-3c', 'c-av'],
 };

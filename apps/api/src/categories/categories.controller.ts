@@ -1,6 +1,6 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
 
-import { Category } from '@shoply/shared-types';
+import { DEFAULT_LOCALE, type Category } from '@shoply/shared-types';
 
 import { CategoriesService } from './categories.service.js';
 import { toCategory } from './category.mapper.js';
@@ -12,7 +12,7 @@ export class CategoriesController {
   @Get()
   async findAll(): Promise<Category[]> {
     const categories = await this.categoriesService.findAll();
-    return categories.map(toCategory);
+    return categories.map((category) => toCategory(category, DEFAULT_LOCALE));
   }
 
   @Get(':id')
@@ -21,6 +21,6 @@ export class CategoriesController {
     if (!category) {
       throw new NotFoundException(`Category "${id}" not found`);
     }
-    return toCategory(category);
+    return toCategory(category, DEFAULT_LOCALE);
   }
 }

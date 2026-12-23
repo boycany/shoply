@@ -62,10 +62,10 @@ describe('buildRelevanceScore', () => {
         {
           $switch: {
             branches: [
-              { case: { $regexMatch: { input: '$name', regex: pattern } }, then: 4 },
+              { case: { $regexMatch: { input: '$name.zh-Hant', regex: pattern } }, then: 4 },
               { case: { $regexMatch: { input: '$brand', regex: pattern } }, then: 3 },
               { case: { $in: ['$categoryId', ['c-earphone']] }, then: 2 },
-              { case: { $regexMatch: { input: '$description', regex: pattern } }, then: 1 },
+              { case: { $regexMatch: { input: '$description.zh-Hant', regex: pattern } }, then: 1 },
             ],
             default: 0,
           },

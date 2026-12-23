@@ -26,10 +26,10 @@ describe('buildProductFilter', () => {
       $and: [
         {
           $or: [
-            { name: pattern },
+            { 'name.zh-Hant': pattern },
             { brand: pattern },
             { categoryId: { $in: ['c-earphone'] } },
-            { description: pattern },
+            { 'description.zh-Hant': pattern },
           ],
         },
       ],

@@ -1,5 +1,6 @@
 import { buildCategories } from './categories.seed.js';
 import { buildProducts, ProductSeed, VariantSeed } from './products.seed.js';
+import { text } from './seed-text.js';
 
 const CATEGORY_IDS = new Set(['c-test']);
 
@@ -9,9 +10,10 @@ function productSeed(overrides: Partial<ProductSeed> = {}): ProductSeed {
     name: 'Test product',
     brand: 'Test',
     description: 'A product for tests.',
+    highlights: [],
     categoryId: 'c-test',
     price: 100,
-    variants: [{ sku: 'p100-a', options: { color: '黑色' }, stock: 1 }],
+    variants: [{ sku: 'p100-a', options: { color: text('黑色', 'Black') }, stock: 1 }],
     rating: 4,
     reviewCount: 1,
     soldCount: 1,
@@ -21,7 +23,7 @@ function productSeed(overrides: Partial<ProductSeed> = {}): ProductSeed {
 }
 
 function variant(sku: string): VariantSeed {
-  return { sku, options: { color: '黑色' }, stock: 1 };
+  return { sku, options: { color: text('黑色', 'Black') }, stock: 1 };
 }
 
 describe('buildProducts', () => {
@@ -43,6 +45,12 @@ describe('buildProducts', () => {
         expect(count, leafId).toBeGreaterThanOrEqual(5);
       }
       expect(products.length).toBeGreaterThanOrEqual(60);
+    });
+
+    it('gives every product three highlights', () => {
+      for (const product of buildProducts(realCategoryIds)) {
+        expect(product.highlights, product._id).toHaveLength(3);
+      }
     });
 
     it('prefixes every SKU with its product id', () => {
@@ -69,7 +77,7 @@ describe('buildProducts', () => {
 
     it('converts variant options into a Map', () => {
       expect(product.variants[0].options).toBeInstanceOf(Map);
-      expect(product.variants[0].options.get('color')).toBe('黑色');
+      expect(product.variants[0].options.get('color')).toEqual({ 'zh-Hant': '黑色', en: 'Black' });
     });
 
     it('converts createdAt into a Date', () => {
@@ -83,6 +91,16 @@ describe('buildProducts', () => {
   });
 
   describe('rejecting invalid seeds', () => {
+    it.each([
+      ['name', { name: '測試商品' }],
+      ['highlights', { highlights: ['好用'] }],
+      ['options', { variants: [{ sku: 'p100-a', options: { color: '黑色' }, stock: 1 }] }],
+    ])('throws when %s has no English translation', (_field, overrides) => {
+      expect(() => buildProducts(CATEGORY_IDS, [productSeed(overrides)])).toThrow(
+        /"p100" has Chinese text in English/,
+      );
+    });
+
     it('throws when the category does not exist', () => {
       const seeds = [productSeed({ categoryId: 'c-missing' })];
 

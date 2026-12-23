@@ -1,7 +1,11 @@
+import { model } from 'mongoose';
+
 import { SORT_OPTIONS } from '@shoply/shared-types';
 
+import { buildCategories } from '../../seed/categories.seed.js';
+import { buildProducts } from '../../seed/products.seed.js';
 import { buildProductSort } from '../product-sort.js';
-import { ProductSchema } from './product.schema.js';
+import { ProductEntity, ProductSchema } from './product.schema.js';
 
 type Fields = Record<string, unknown>;
 
@@ -22,5 +26,20 @@ describe('ProductSchema indexes', () => {
 
   it.each(SORT_OPTIONS)('can sort a category by "%s" straight from an index', (sort) => {
     expect(sortsInIndex).toContain(JSON.stringify(buildProductSort(sort)));
+  });
+});
+
+describe('ProductSchema translations', () => {
+  const ProductModel = model<ProductEntity>('TranslationTest', ProductSchema);
+  const [seeded] = buildProducts(new Set(buildCategories().map((category) => category._id)));
+
+  it('accepts a product with every text in both languages', () => {
+    expect(new ProductModel(seeded).validateSync()).toBeUndefined();
+  });
+
+  it('rejects a product with a language missing', () => {
+    const product = new ProductModel({ ...seeded, name: { 'zh-Hant': '只有中文' } });
+
+    expect(product.validateSync()?.errors).toHaveProperty(['name.en']);
   });
 });

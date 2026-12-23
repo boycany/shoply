@@ -15,6 +15,7 @@ function product(id: string): Product {
     brand: 'Brand',
     promoText: null,
     description: 'A product for tests.',
+    highlights: [],
     images: [`https://example.com/${id}.jpg`],
     categoryId: 'c-a',
     price: 100,

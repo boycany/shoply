@@ -21,6 +21,7 @@ function product(id: string, variants: Variant[] = PHONE_VARIANTS): Product {
     brand: 'Brand',
     promoText: null,
     description: 'Description',
+    highlights: [],
     images: [],
     categoryId: 'c-a',
     price: 24900,

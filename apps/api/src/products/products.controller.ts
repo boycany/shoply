@@ -1,6 +1,6 @@
 import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 
-import type { Page, Product } from '@shoply/shared-types';
+import { DEFAULT_LOCALE, type Page, type Product } from '@shoply/shared-types';
 
 import { parseProductQuery } from './product-query.js';
 import { toProduct } from './product.mapper.js';
@@ -13,7 +13,7 @@ export class ProductsController {
   @Get()
   async findPage(@Query() rawQuery: Record<string, unknown>): Promise<Page<Product>> {
     const result = await this.productsService.findPage(parseProductQuery(rawQuery));
-    return { ...result, items: result.items.map(toProduct) };
+    return { ...result, items: result.items.map((product) => toProduct(product, DEFAULT_LOCALE)) };
   }
 
   @Get(':id')
@@ -22,6 +22,6 @@ export class ProductsController {
     if (!product) {
       throw new NotFoundException(`Product "${id}" not found`);
     }
-    return toProduct(product);
+    return toProduct(product, DEFAULT_LOCALE);
   }
 }
