@@ -71,7 +71,7 @@ describe('httpErrorLoggingInterceptor', () => {
     httpTesting.expectOne(PRODUCT_URL).flush(null, { status: 502, statusText: 'Bad Gateway' });
 
     expect(error).toHaveBeenCalledWith(
-      `[HTTP] GET ${PRODUCT_URL} failed: 502 (the proxy could not reach the API; is it running?)`,
+      `[HTTP] GET ${PRODUCT_URL} failed: 502 (the proxy could not reach the API; is the API running?)`,
       null,
     );
   });
@@ -82,7 +82,7 @@ describe('httpErrorLoggingInterceptor', () => {
     httpTesting.expectOne(PRODUCT_URL).flush(null, { status: 504, statusText: 'Gateway Timeout' });
 
     expect(error).toHaveBeenCalledWith(
-      `[HTTP] GET ${PRODUCT_URL} failed: 504 (the proxy timed out waiting for the API; is it running?)`,
+      `[HTTP] GET ${PRODUCT_URL} failed: 504 (the proxy timed out waiting for the API; is the API running?)`,
       null,
     );
   });
