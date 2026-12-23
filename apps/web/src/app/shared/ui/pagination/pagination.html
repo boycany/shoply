@@ -1,0 +1,66 @@
+@if (pageCount() > 1) {
+  <nav aria-label="分頁">
+    <!-- Equal columns of at most 36px that shrink together, so nine of them still fit on a 320px
+         screen (about 30px each, above the 24px minimum target size of WCAG 2.5.8) -->
+    <ul class="flex items-center justify-center text-body-md text-primary-dark sm:gap-1">
+      <li class="max-w-9 flex-1 sm:max-w-10">
+        <!-- At either end the arrow stays, greyed out, so the page numbers do not move -->
+        @if (page() > 1) {
+          <a
+            [routerLink]="[]"
+            [queryParams]="queryParams(page() - 1)"
+            queryParamsHandling="merge"
+            rel="prev"
+            aria-label="上一頁"
+            class="flex h-9 items-center justify-center hover:bg-line sm:h-10"
+          >
+            <app-chevron-down-icon class="rotate-90" />
+          </a>
+        } @else {
+          <span aria-hidden="true" class="flex h-9 items-center justify-center opacity-30 sm:h-10">
+            <app-chevron-down-icon class="rotate-90" />
+          </span>
+        }
+      </li>
+
+      @for (item of items(); track $index) {
+        <li class="max-w-9 flex-1 sm:max-w-10">
+          @if (item === null) {
+            <span aria-hidden="true" class="flex h-9 items-center justify-center text-muted sm:h-10"
+              >…</span
+            >
+          } @else {
+            <a
+              [routerLink]="[]"
+              [queryParams]="queryParams(item)"
+              queryParamsHandling="merge"
+              [attr.aria-label]="'第 ' + item + ' 頁'"
+              [attr.aria-current]="item === page() ? 'page' : null"
+              class="flex h-9 items-center justify-center hover:bg-line aria-[current=page]:bg-primary-dark aria-[current=page]:text-white sm:h-10"
+              >{{ item }}</a
+            >
+          }
+        </li>
+      }
+
+      <li class="max-w-9 flex-1 sm:max-w-10">
+        @if (page() < pageCount()) {
+          <a
+            [routerLink]="[]"
+            [queryParams]="queryParams(page() + 1)"
+            queryParamsHandling="merge"
+            rel="next"
+            aria-label="下一頁"
+            class="flex h-9 items-center justify-center hover:bg-line sm:h-10"
+          >
+            <app-chevron-down-icon class="-rotate-90" />
+          </a>
+        } @else {
+          <span aria-hidden="true" class="flex h-9 items-center justify-center opacity-30 sm:h-10">
+            <app-chevron-down-icon class="-rotate-90" />
+          </span>
+        }
+      </li>
+    </ul>
+  </nav>
+}
