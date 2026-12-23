@@ -21,6 +21,15 @@ async function seed(): Promise<void> {
     const categories = buildCategories();
     const products = buildProducts(new Set(categories.map((category) => category._id)));
 
+    // Mongoose only adds missing indexes on startup; this also drops those the schemas no longer have.
+    const droppedIndexes = [
+      ...(await categoryModel.syncIndexes()),
+      ...(await productModel.syncIndexes()),
+    ];
+    if (droppedIndexes.length > 0) {
+      console.log(`Dropped old indexes: ${droppedIndexes.join(', ')}`);
+    }
+
     // 刪除時先刪商品，寫入時先寫分類：MongoDB 沒有外鍵，其實順序不影響結果。但「先刪參照別人的，先建被參照的」是一個好習慣，換成有外鍵的關聯式資料庫時，順序錯了就會報錯。
     await productModel.deleteMany({});
     await categoryModel.deleteMany({});

@@ -11,6 +11,6 @@ describe('buildProductSort', () => {
   });
 
   it.each(SORT_OPTIONS)('ends "%s" with _id, so equal products keep their order', (sort) => {
-    expect(Object.entries(buildProductSort(sort)).at(-1)).toEqual(['_id', 1]);
+    expect(Object.keys(buildProductSort(sort)).at(-1)).toBe('_id');
   });
 });

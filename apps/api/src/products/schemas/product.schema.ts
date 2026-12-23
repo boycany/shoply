@@ -55,7 +55,7 @@ export class ProductEntity {
   @Prop({ type: [String], default: [] })
   images: string[];
 
-  @Prop({ required: true, index: true })
+  @Prop({ required: true })
   categoryId: string;
 
   @Prop({ required: true, min: 0 })
@@ -86,3 +86,11 @@ export class ProductEntity {
 export type ProductDocument = HydratedDocument<ProductEntity>;
 
 export const ProductSchema = SchemaFactory.createForClass(ProductEntity);
+
+// For the category page: the filter comes first, then the sort (see product-sort.ts), so the
+// products of a category are already in order in the index. One price index serves both
+// directions, since MongoDB can also read it backwards. A filter on categoryId alone can use
+// any of the three.
+ProductSchema.index({ categoryId: 1, soldCount: -1, _id: 1 });
+ProductSchema.index({ categoryId: 1, price: 1, _id: 1 });
+ProductSchema.index({ categoryId: 1, createdAt: -1, _id: 1 });

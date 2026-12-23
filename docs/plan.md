@@ -104,7 +104,7 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 | 3-3  | 後端：分類篩選包含所有子孫分類（見 [ADR 0004](decisions/0004-category-parent-and-ancestors.md)）                                                  | 已完成 |
 | 3-4  | 後端：關鍵字搜尋（中文用正規表示式比對，特殊字元要跳脫），依符合的欄位排序相關性（見 [ADR 0019](decisions/0019-product-search-and-relevance.md)） | 已完成 |
 | 3-5  | 後端：排序與分頁，同時查出該頁商品與總數，同值時以 `_id` 排序；`GET /products` 完成                                                               | 已完成 |
-| 3-6  | 後端：索引，附上 `explain()` 的確認方式                                                                                                           | 未開始 |
+| 3-6  | 後端：分類頁的三個複合索引，以 `explain()` 確認（見 [ADR 0019](decisions/0019-product-search-and-relevance.md)）                                  | 已完成 |
 | 3-7  | 後端測試                                                                                                                                          | 未開始 |
 | 3-8  | 前端：`ProductsApi.getProducts()` 與 `shared-types` 的查詢型別                                                                                    | 未開始 |
 | 3-9  | 前端：商品卡片（圖片、品名、價格、原價、標籤、評分、銷量）                                                                                        | 未開始 |
