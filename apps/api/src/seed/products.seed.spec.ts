@@ -32,6 +32,19 @@ describe('buildProducts', () => {
       expect(() => buildProducts(realCategoryIds)).not.toThrow();
     });
 
+    it('has products in every leaf category, enough for several pages in total', () => {
+      const categories = buildCategories();
+      const parentIds = new Set(categories.map((category) => category.parentId));
+      const leafIds = categories.map((category) => category._id).filter((id) => !parentIds.has(id));
+      const products = buildProducts(realCategoryIds);
+
+      for (const leafId of leafIds) {
+        const count = products.filter((product) => product.categoryId === leafId).length;
+        expect(count, leafId).toBeGreaterThanOrEqual(5);
+      }
+      expect(products.length).toBeGreaterThanOrEqual(60);
+    });
+
     it('prefixes every SKU with its product id', () => {
       for (const product of buildProducts(realCategoryIds)) {
         for (const { sku } of product.variants) {
@@ -74,6 +87,15 @@ describe('buildProducts', () => {
       const seeds = [productSeed({ categoryId: 'c-missing' })];
 
       expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/unknown category/);
+    });
+
+    it('throws when two products share an id', () => {
+      const seeds = [
+        productSeed({ id: 'p100', variants: [variant('p100-a')] }),
+        productSeed({ id: 'p100', variants: [variant('p100-b')] }),
+      ];
+
+      expect(() => buildProducts(CATEGORY_IDS, seeds)).toThrow(/used more than once/);
     });
 
     it('throws when two products share a SKU', () => {
