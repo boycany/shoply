@@ -1,14 +1,15 @@
+import { LOCALES } from '@shoply/shared-types';
+
 import type { CategoryEntity } from './schemas/category.schema.js';
 
 /**
- * IDs of the categories whose name contains the text (ignoring case), plus everything under
- * them: "美妝" finds 美妝保養 and with it 洗面乳, 唇膏 and so on.
+ * IDs of the categories whose name matches in any language, plus everything under them: /美妝/
+ * finds 美妝保養 and with it 洗面乳, 唇膏 and so on.
  */
-export function matchCategoryIds(categories: CategoryEntity[], text: string): string[] {
-  const needle = text.toLowerCase();
+export function matchCategoryIds(categories: CategoryEntity[], pattern: RegExp): string[] {
   const matched = new Set(
     categories
-      .filter((category) => category.name['zh-Hant'].toLowerCase().includes(needle))
+      .filter((category) => LOCALES.some((locale) => pattern.test(category.name[locale])))
       .map((category) => category._id),
   );
 

@@ -5,6 +5,7 @@ import {
   escapeRegExp,
   FIELD_SCORES,
   splitTerms,
+  wordPattern,
 } from './product-search.js';
 
 describe('escapeRegExp', () => {
@@ -35,12 +36,37 @@ describe('splitTerms', () => {
   });
 });
 
+describe('wordPattern', () => {
+  it.each([
+    ['耳機', '降噪無線耳機'],
+    ['pan', 'Nonstick Frying Pan'],
+    ['head', 'Over-Ear Headphones'],
+    ['ear', 'Over-Ear Headphones'],
+    ['C', '維他命C精華液'],
+    ['pans', 'Milk Pan'],
+    ['Headphones', 'Headphones'],
+    ['glass', 'Glass'],
+    ['+', 'Nova Buds+'],
+  ])('finds "%s" in "%s"', (word, text) => {
+    expect(wordPattern(word).test(text)).toBe(true);
+  });
+
+  it.each([
+    ['pan', 'Made in Japan'],
+    ['phone', 'Wireless Headphones'],
+    ['11', 'Model 2011'],
+    ['glass', 'Glaring'],
+  ])('does not find "%s" in the middle of a word: "%s"', (word, text) => {
+    expect(wordPattern(word).test(text)).toBe(false);
+  });
+});
+
 describe('buildSearchTerms', () => {
   it('gives each word its own pattern and matching categories', () => {
     const terms = buildSearchTerms('Hana 鍋具', buildCategories());
 
     expect(terms).toEqual([
-      { pattern: /Hana/i, categoryIds: [] },
+      { pattern: /(?<![a-z0-9])Hana/i, categoryIds: [] },
       { pattern: /鍋具/i, categoryIds: ['c-cookware'] },
     ]);
   });
@@ -54,6 +80,15 @@ describe('buildSearchTerms', () => {
 });
 
 describe('buildRelevanceScore', () => {
+  function inEitherLanguage(field: string, regex: RegExp) {
+    return {
+      $or: [
+        { $regexMatch: { input: `$${field}.zh-Hant`, regex } },
+        { $regexMatch: { input: `$${field}.en`, regex } },
+      ],
+    };
+  }
+
   it('scores a word by its best field, from name down to description', () => {
     const pattern = /耳機/i;
 
@@ -62,10 +97,10 @@ describe('buildRelevanceScore', () => {
         {
           $switch: {
             branches: [
-              { case: { $regexMatch: { input: '$name.zh-Hant', regex: pattern } }, then: 4 },
+              { case: inEitherLanguage('name', pattern), then: 4 },
               { case: { $regexMatch: { input: '$brand', regex: pattern } }, then: 3 },
               { case: { $in: ['$categoryId', ['c-earphone']] }, then: 2 },
-              { case: { $regexMatch: { input: '$description.zh-Hant', regex: pattern } }, then: 1 },
+              { case: inEitherLanguage('description', pattern), then: 1 },
             ],
             default: 0,
           },

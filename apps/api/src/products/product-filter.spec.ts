@@ -17,7 +17,7 @@ describe('buildProductFilter', () => {
     });
   });
 
-  it('looks for a word in the name, brand, category and description', () => {
+  it('looks for a word in the name, brand, category and description, in every language', () => {
     const pattern = /耳機/i;
 
     expect(
@@ -27,9 +27,11 @@ describe('buildProductFilter', () => {
         {
           $or: [
             { 'name.zh-Hant': pattern },
+            { 'name.en': pattern },
             { brand: pattern },
             { categoryId: { $in: ['c-earphone'] } },
             { 'description.zh-Hant': pattern },
+            { 'description.en': pattern },
           ],
         },
       ],

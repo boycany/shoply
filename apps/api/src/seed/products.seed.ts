@@ -37,7 +37,7 @@ export interface ProductSeed {
 const PRODUCT_SEEDS: ProductSeed[] = [
   {
     id: 'p001',
-    name: text('Nova X5 智慧型手機', 'Nova X5 Smartphone'),
+    name: text('Nova X5 智慧型手機', 'Nova X5 Phone'),
     brand: 'Nova',
     promoText: text('限時加贈原廠保護殼', 'Free original case for a limited time'),
     description: text(
@@ -294,7 +294,7 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   // categories (Nova, Hana), and names with regex characters ("Buds+", "(限定版)").
   {
     id: 'p011',
-    name: text('Nova X5 Pro 智慧型手機', 'Nova X5 Pro Smartphone'),
+    name: text('Nova X5 Pro 智慧型手機', 'Nova X5 Pro Phone'),
     brand: 'Nova',
     promoText: text('預購贈無線充電盤', 'Free wireless charger with pre-orders'),
     description: text(
@@ -335,7 +335,7 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   },
   {
     id: 'p012',
-    name: text('Orbit A3 智慧型手機', 'Orbit A3 Smartphone'),
+    name: text('Orbit A3 智慧型手機', 'Orbit A3 Phone'),
     brand: 'Orbit',
     description: text(
       '高 CP 值入門機，5000mAh 大電量。',
@@ -368,7 +368,7 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   },
   {
     id: 'p013',
-    name: text('Pixelo 8 智慧型手機', 'Pixelo 8 Smartphone'),
+    name: text('Pixelo 8 智慧型手機', 'Pixelo 8 Phone'),
     brand: 'Pixelo',
     description: text(
       '純淨系統與強大的影像運算，拍人像更自然。',
@@ -437,7 +437,7 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   },
   {
     id: 'p015',
-    name: text('Orbit A3 Lite 智慧型手機', 'Orbit A3 Lite Smartphone'),
+    name: text('Orbit A3 Lite 智慧型手機', 'Orbit A3 Lite Phone'),
     brand: 'Orbit',
     description: text(
       '輕巧機身，長輩與學生的第一支手機。',
@@ -466,7 +466,7 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   },
   {
     id: 'p016',
-    name: text('Pixelo 8a 智慧型手機', 'Pixelo 8a Smartphone'),
+    name: text('Pixelo 8a 智慧型手機', 'Pixelo 8a Phone'),
     brand: 'Pixelo',
     description: text(
       'Pixelo 8 的平價版本，保留主相機。',

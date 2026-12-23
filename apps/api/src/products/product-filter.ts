@@ -1,5 +1,7 @@
 import type { QueryFilter } from 'mongoose';
 
+import { LOCALES } from '@shoply/shared-types';
+
 import type { SearchTerm } from './product-search.js';
 import type { ProductEntity } from './schemas/product.schema.js';
 
@@ -15,7 +17,9 @@ export interface ProductFilterOptions {
 
 /**
  * The MongoDB filter for a product list. Every word must match, but each may match a
- * different field: "Nova 耳機" finds a product by its brand and its category.
+ * different field: "Nova 耳機" finds a product by its brand and its category. Text is searched in
+ * every language, whichever one the answer is in, so switching the language of the site keeps the
+ * results (see ADR 0016).
  */
 export function buildProductFilter({
   categoryIds,
@@ -29,10 +33,10 @@ export function buildProductFilter({
     // MongoDB rejects an empty $and, so it is only added when there are words.
     filter.$and = terms.map(({ pattern, categoryIds: matching }) => ({
       $or: [
-        { 'name.zh-Hant': pattern },
+        ...LOCALES.map((locale) => ({ [`name.${locale}`]: pattern })),
         { brand: pattern },
         { categoryId: { $in: matching } },
-        { 'description.zh-Hant': pattern },
+        ...LOCALES.map((locale) => ({ [`description.${locale}`]: pattern })),
       ],
     }));
   }
