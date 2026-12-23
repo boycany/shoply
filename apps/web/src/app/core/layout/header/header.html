@@ -10,19 +10,26 @@
       <button
         type="button"
         aria-label="開啟搜尋"
+        i18n-aria-label="@@header.openSearch"
         aria-haspopup="dialog"
         (click)="searchPanel.open()"
         class="p-2 text-primary-dark hover:text-primary"
       >
         <app-search-icon />
       </button>
-      <a routerLink="/cart" aria-label="購物車" class="p-2 text-primary-dark hover:text-primary">
+      <a
+        routerLink="/cart"
+        aria-label="購物車"
+        i18n-aria-label="@@header.cart"
+        class="p-2 text-primary-dark hover:text-primary"
+      >
         <app-cart-icon />
       </a>
       <!-- Small screens only: the category bar below is hidden there -->
       <button
         type="button"
         aria-label="開啟分類選單"
+        i18n-aria-label="@@header.openCategoryMenu"
         aria-haspopup="dialog"
         (click)="mobileMenu.open()"
         class="p-2 text-primary-dark hover:text-primary lg:hidden"
@@ -45,18 +52,19 @@
     (mouseleave)="menu.leave()"
     (focusout)="onFocusOut($event)"
   >
-    <nav aria-label="商品分類" class="bg-surface py-5">
+    <nav aria-label="商品分類" i18n-aria-label="@@categories.title" class="bg-surface py-5">
       @switch (categoriesStore.loadState()) {
         @case ('error') {
           <!-- Same height as the category row, so nothing below moves. The button is a plain text
                button: Avion's smallest button would make the row taller. -->
           <div class="flex min-h-6 items-center justify-center gap-3 text-body-sm">
             <!-- Polite: the header is on every page, and the main content still works -->
-            <p role="status" class="text-muted">分類載入失敗</p>
+            <p role="status" class="text-muted" i18n="@@categories.loadError">分類載入失敗</p>
             <button
               type="button"
               (click)="categoriesStore.reload()"
               class="text-primary underline hover:text-primary-dark"
+              i18n="@@common.retry"
             >
               重試
             </button>

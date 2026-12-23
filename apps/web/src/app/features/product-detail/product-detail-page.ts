@@ -1,7 +1,8 @@
-import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 
 import { ShoplyTitleStrategy } from '../../core/title/shoply-title-strategy';
+import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { NotFound } from '../../shared/ui/not-found/not-found';
@@ -14,10 +15,10 @@ import { VariantSelector } from './variant-selector';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Badge,
-    CurrencyPipe,
     LoadError,
     NgOptimizedImage,
     NotFound,
+    PricePipe,
     ProductDetailSkeleton,
     QuantitySelect,
     VariantSelector,

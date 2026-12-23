@@ -54,6 +54,8 @@ Run everything from the repository root. Start agents from the root too:
 | ------------------------- | ----------------------------------------------------------------------------------- |
 | `npm install`             | Install all workspaces; also builds `shared-types` (postinstall)                    |
 | `npm run dev:web`         | Angular dev server at http://localhost:4200; `/api` requests are proxied to the API |
+| `npm run dev:web:en`      | The same in English, at http://localhost:4201 (one language per dev server)         |
+| `npm run i18n`            | Extract the UI text to `apps/web/src/locale/messages.json`                          |
 | `npm run dev:api`         | NestJS in watch mode at http://localhost:3000/api                                   |
 | `npm run dev:types`       | Rebuild `shared-types` on save                                                      |
 | `npm run build:types`     | Build `shared-types` once                                                           |
@@ -101,6 +103,7 @@ src/app/
   features/      Pages, one folder per feature (e.g. product-detail/)
   stores/        App-wide stores: data shared by several pages
   shared/ui/     Reusable presentational components (e.g. icons)
+  shared/pipes/  Pipes used by several features (e.g. price)
 ```
 
 Dependencies point one way: components → stores → data-access. `data-access` never
@@ -134,6 +137,22 @@ imports stores or components.
   ESLint flags `inject()` inside a resource's `stream`, `loader` or `params`.
 - Reading a resource's `value()` throws while it is in the error state. Check
   `hasValue()` first.
+
+### UI text and translations
+
+Two languages, built with `@angular/localize`: Traditional Chinese (the source) at `/` and
+English at `/en/`. See `docs/decisions/0016-multi-language-support.md`.
+
+- Every piece of text a user can see or hear is marked, with an ID of its own:
+  `i18n="@@header.cart"`, `i18n-aria-label="@@header.cart"`, or `` $localize`:@@route.home:首頁` ``
+  in TypeScript. IDs are `scope.name`; text used in several places goes under `common`.
+- Translate whole sentences with their values inside. Never join translated pieces: the word
+  order differs between languages.
+- After adding or changing text, run `npm run i18n` and update `messages.en.json` as well. A
+  missing translation fails the build, but changed Chinese text does not.
+- Prices go through the `price` pipe, other numbers and dates through Angular's own pipes, so
+  both languages format them correctly.
+- Unit tests run on the source text, so they check Traditional Chinese.
 
 ### Frontend tests
 
@@ -186,7 +205,8 @@ These are decided. Changing one requires updating the docs and an ADR.
 
 - Documentation: Traditional Chinese.
 - Code and commit messages: English.
-- User-facing text (UI copy, product data, option values): Traditional Chinese.
+- User-facing text: Traditional Chinese and English. UI copy is written in Traditional Chinese
+  and translated in `messages.en.json`.
 - Comments: Chinese or English, whichever is clearer to the developer.
 
 ## Definition of done

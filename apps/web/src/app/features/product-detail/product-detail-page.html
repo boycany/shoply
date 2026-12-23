@@ -32,18 +32,14 @@
             <!-- Price block: lines above and below keep it in place whether or not there is a discount -->
             <div class="mt-6 border-y border-line py-5">
               @if (savings !== undefined) {
-                <app-badge class="mb-3"
-                  >省 {{ savings | currency: 'TWD' : 'symbol' : '1.0-0' }}</app-badge
-                >
+                <app-badge class="mb-3">省 {{ savings | price }}</app-badge>
               }
               <p class="flex items-baseline gap-3">
-                <span class="text-price text-ink">{{
-                  price | currency: 'TWD' : 'symbol' : '1.0-0'
-                }}</span>
+                <span class="text-price text-ink">{{ price | price }}</span>
                 @if (savings !== undefined) {
                   <s class="text-body-md text-muted">
                     <span class="sr-only">原價</span>
-                    {{ price + savings | currency: 'TWD' : 'symbol' : '1.0-0' }}
+                    {{ price + savings | price }}
                   </s>
                 }
               </p>

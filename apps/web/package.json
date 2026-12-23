@@ -4,9 +4,11 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:en": "ng serve --configuration development,en --port 4201",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "i18n": "ng extract-i18n && prettier --write src/locale/messages.json"
   },
   "private": true,
   "packageManager": "npm@11.17.0",
@@ -26,6 +28,7 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@angular/localize": "^22.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.35",

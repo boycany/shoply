@@ -1,0 +1,11 @@
+{
+  "locale": "zh-Hant",
+  "translations": {
+    "header.openSearch": "開啟搜尋",
+    "header.cart": "購物車",
+    "header.openCategoryMenu": "開啟分類選單",
+    "categories.title": "商品分類",
+    "categories.loadError": "分類載入失敗",
+    "common.retry": " 重試 "
+  }
+}

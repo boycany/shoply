@@ -1,9 +1,10 @@
-import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import type { Product } from '@shoply/shared-types';
 
+import { PricePipe } from '../../pipes/price.pipe';
 import { Badge } from '../badge/badge';
 import { StarIcon } from '../icons/star-icon';
 
@@ -18,7 +19,7 @@ import { StarIcon } from '../icons/star-icon';
     class:
       'relative block motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.027]',
   },
-  imports: [Badge, CurrencyPipe, DecimalPipe, NgOptimizedImage, RouterLink, StarIcon],
+  imports: [Badge, DecimalPipe, NgOptimizedImage, PricePipe, RouterLink, StarIcon],
   selector: 'app-product-card',
   templateUrl: './product-card.html',
 })

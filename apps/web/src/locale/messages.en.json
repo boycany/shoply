@@ -1,0 +1,11 @@
+{
+  "locale": "en",
+  "translations": {
+    "header.openSearch": "Open search",
+    "header.cart": "Cart",
+    "header.openCategoryMenu": "Open category menu",
+    "categories.title": "Categories",
+    "categories.loadError": "Could not load categories",
+    "common.retry": " Try again "
+  }
+}
