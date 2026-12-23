@@ -90,6 +90,13 @@
               商品說明
             </h2>
             <p class="mt-4 text-body-md text-body">{{ product.description }}</p>
+            @if (product.highlights.length > 0) {
+              <ul class="mt-4 list-disc space-y-2 pl-5 text-body-md text-body">
+                @for (highlight of product.highlights; track $index) {
+                  <li>{{ highlight }}</li>
+                }
+              </ul>
+            }
           </section>
         </div>
       </main>

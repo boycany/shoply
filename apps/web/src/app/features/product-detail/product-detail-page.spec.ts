@@ -106,6 +106,18 @@ describe('ProductDetailPage', () => {
     expect(host.textContent).toContain('限時加贈原廠保護殼');
   });
 
+  it('lists the highlights', () => {
+    render(product({ highlights: ['全天候續航', '三鏡頭相機'] }));
+    const items = [...host.querySelectorAll('section li')].map((item) => item.textContent);
+    expect(items).toEqual(['全天候續航', '三鏡頭相機']);
+  });
+
+  it('leaves out the list when a product has no highlights', () => {
+    render(product());
+
+    expect(host.querySelector('section ul')).toBeNull();
+  });
+
   it('formats the price in New Taiwan dollars without decimals', () => {
     render(product());
 

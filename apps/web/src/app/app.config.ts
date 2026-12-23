@@ -9,6 +9,7 @@ import {
 
 import { routes } from './app.routes';
 import { httpErrorLoggingInterceptor } from './core/http/http-error-logging.interceptor';
+import { localeInterceptor } from './core/http/locale.interceptor';
 import { ShoplyTitleStrategy } from './core/title/shoply-title-strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -22,7 +23,12 @@ export const appConfig: ApplicationConfig = {
     ),
     // useExisting, not useClass: the router and the pages must share one instance.
     { provide: TitleStrategy, useExisting: ShoplyTitleStrategy },
-    // The error log is a development aid; production builds do not register it.
-    provideHttpClient(withInterceptors(isDevMode() ? [httpErrorLoggingInterceptor] : [])),
+    provideHttpClient(
+      withInterceptors([
+        localeInterceptor,
+        // A development aid; production builds do not register it.
+        ...(isDevMode() ? [httpErrorLoggingInterceptor] : []),
+      ]),
+    ),
   ],
 };
