@@ -1,6 +1,6 @@
 import { MAX_QUANTITY_PER_ADD } from '@shoply/shared-types';
 
-import { parseAddCartItem } from './cart-body.js';
+import { parseAddCartItem, parseUpdateCartItem } from './cart-body.js';
 
 describe('parseAddCartItem', () => {
   const body = { productId: 'p001', sku: 'p001-blk-128', quantity: 2 };
@@ -31,4 +31,19 @@ describe('parseAddCartItem', () => {
       }),
     );
   });
+});
+
+describe('parseUpdateCartItem', () => {
+  it.each([1, MAX_QUANTITY_PER_ADD + 1])('accepts a quantity of %i', (quantity) => {
+    expect(parseUpdateCartItem({ quantity })).toEqual({ quantity });
+  });
+
+  it.each([undefined, {}, { quantity: 0 }, { quantity: -1 }, { quantity: '3' }])(
+    'rejects %j',
+    (invalidBody) => {
+      expect(() => parseUpdateCartItem(invalidBody)).toThrow(
+        expect.objectContaining({ status: 400 }),
+      );
+    },
+  );
 });

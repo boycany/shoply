@@ -88,7 +88,7 @@ TypeScript 的型別只存在於編譯時，請求的內容可以是任何東西
 {
   "statusCode": 409,
   "code": "INSUFFICIENT_STOCK",
-  "message": "Only 3 of \"p003-wht\" left, 1 of them already in the cart.",
+  "message": "Only 3 of \"p003-wht\" in stock; the cart holds 1.",
   "details": { "sku": "p003-wht", "availableStock": 3, "quantityInCart": 1 }
 }
 ```

@@ -143,7 +143,7 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 | 4-2  | 後端：以 httpOnly cookie 辨識訪客                                                 | 已完成 |
 | 4-3  | 後端：`GET /cart`，組合購物車與商品目前的價格、庫存，計算小計、價格變動與能否購買 | 已完成 |
 | 4-4  | 後端：`POST /cart/items`，檢查庫存、累加數量，同時送出多次請求時數量仍然正確      | 已完成 |
-| 4-5  | 後端：`PATCH`、`DELETE /cart/items/:sku`                                          | 未開始 |
+| 4-5  | 後端：`PATCH`、`DELETE /cart/items/:sku`                                          | 已完成 |
 | 4-6  | 後端：以真的 MongoDB 執行購物車 API 的測試                                        | 未開始 |
 | 4-7  | 前端：`CartApi`、全站共用的 `CartStore`，header 顯示件數                          | 未開始 |
 | 4-8  | 前端：共用的通知元件，商品頁的「加入購物車」                                      | 未開始 |

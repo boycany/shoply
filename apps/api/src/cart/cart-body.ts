@@ -1,6 +1,10 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { MAX_QUANTITY_PER_ADD, type AddCartItemRequest } from '@shoply/shared-types';
+import {
+  MAX_QUANTITY_PER_ADD,
+  type AddCartItemRequest,
+  type UpdateCartItemRequest,
+} from '@shoply/shared-types';
 
 import { ApiException } from '../errors/api-exception.js';
 
@@ -20,6 +24,14 @@ export function parseAddCartItem(body: unknown): AddCartItemRequest {
   };
 }
 
+/**
+ * Checks the body of `PATCH /cart/items/:sku`. There is no upper limit here: adding several times
+ * may have brought the quantity above MAX_QUANTITY_PER_ADD, and the stock limits it anyway.
+ */
+export function parseUpdateCartItem(body: unknown): UpdateCartItemRequest {
+  return { quantity: parseQuantity(toFields(body)) };
+}
+
 /** Without a JSON body Express leaves the body undefined. */
 function toFields(body: unknown): Record<string, unknown> {
   return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
@@ -33,11 +45,12 @@ function parseText(fields: Record<string, unknown>, name: string): string {
   return value;
 }
 
-function parseQuantity(fields: Record<string, unknown>, max: number): number {
+function parseQuantity(fields: Record<string, unknown>, max = Number.MAX_SAFE_INTEGER): number {
   const { quantity } = fields;
   // isSafeInteger also rules out text ("2"), NaN and fractions.
   if (!Number.isSafeInteger(quantity) || Number(quantity) < 1 || Number(quantity) > max) {
-    throw invalid(`"quantity" must be a whole number from 1 to ${max}.`);
+    const range = max === Number.MAX_SAFE_INTEGER ? 'from 1' : `from 1 to ${max}`;
+    throw invalid(`"quantity" must be a whole number ${range}.`);
   }
   return Number(quantity);
 }

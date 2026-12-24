@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, type UpdateQuery } from 'mongoose';
 
 import type {
   AddCartItemRequest,
@@ -73,6 +73,56 @@ export class CartService {
     }
 
     throw new ServiceUnavailableException('The cart is being changed elsewhere. Try again.');
+  }
+
+  /** Sets the quantity of an item. The price when added stays: only adding it again updates it. */
+  async updateQuantity(
+    cartId: string | undefined,
+    sku: string,
+    quantity: number,
+    locale: Locale,
+  ): Promise<CartChange> {
+    const cart = cartId === undefined ? null : await this.findCart(cartId);
+    const item = cart?.items.find((existing) => existing.sku === sku);
+    if (!cart || !item) {
+      throw cartItemNotFound(sku);
+    }
+
+    const { stock } = await this.findVariant(item.productId, sku);
+    if (quantity > stock) {
+      throw insufficientStock({ sku, availableStock: stock, quantityInCart: item.quantity });
+    }
+
+    return this.changeItem(cart._id, sku, { $set: { 'items.$.quantity': quantity } }, locale);
+  }
+
+  /** Works for discontinued items too: the product is not looked up before. */
+  async removeItem(cartId: string | undefined, sku: string, locale: Locale): Promise<CartChange> {
+    if (cartId === undefined) {
+      throw cartItemNotFound(sku);
+    }
+    return this.changeItem(cartId, sku, { $pull: { items: { sku } } }, locale);
+  }
+
+  /** Changes an item in one update, or throws a 404 when the cart or the item is not there. */
+  private async changeItem(
+    cartId: string,
+    sku: string,
+    { $set, ...update }: UpdateQuery<CartEntity>,
+    locale: Locale,
+  ): Promise<CartChange> {
+    const cart = await this.cartModel
+      .findOneAndUpdate(
+        { _id: cartId, 'items.sku': sku },
+        { ...update, $set: { ...$set, updatedAt: new Date() } },
+        { returnDocument: 'after' },
+      )
+      .lean<CartEntity>()
+      .exec();
+    if (!cart) {
+      throw cartItemNotFound(sku);
+    }
+    return { cartId, cart: await this.describe(cart.items, locale) };
   }
 
   /**
@@ -151,7 +201,15 @@ function insufficientStock(details: InsufficientStockDetails): ApiException {
   return new ApiException(
     HttpStatus.CONFLICT,
     'INSUFFICIENT_STOCK',
-    `Only ${details.availableStock} of "${details.sku}" left, ${details.quantityInCart} of them already in the cart.`,
+    `Only ${details.availableStock} of "${details.sku}" in stock; the cart holds ${details.quantityInCart}.`,
     { ...details },
+  );
+}
+
+function cartItemNotFound(sku: string): ApiException {
+  return new ApiException(
+    HttpStatus.NOT_FOUND,
+    'CART_ITEM_NOT_FOUND',
+    `"${sku}" is not in the cart.`,
   );
 }

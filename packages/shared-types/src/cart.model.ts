@@ -59,3 +59,9 @@ export interface AddCartItemRequest {
   /** From 1 to MAX_QUANTITY_PER_ADD. */
   quantity: number;
 }
+
+/** The body of `PATCH /cart/items/:sku`. */
+export interface UpdateCartItemRequest {
+  /** The new quantity, not a difference; at least 1, and up to the stock. */
+  quantity: number;
+}

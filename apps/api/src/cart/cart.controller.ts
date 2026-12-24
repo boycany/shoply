@@ -1,9 +1,22 @@
-import { Body, Controller, Cookies, Get, Header, HttpCode, Post, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Cookies,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 
 import type { Cart, Locale } from '@shoply/shared-types';
 
 import { ParseLocalePipe } from '../localization/parse-locale.pipe.js';
-import { parseAddCartItem } from './cart-body.js';
+import { parseAddCartItem, parseUpdateCartItem } from './cart-body.js';
 import { CART_COOKIE, CartCookie } from './cart-cookie.js';
 import { CartService, type CartChange } from './cart.service.js';
 
@@ -37,6 +50,31 @@ export class CartController {
       response,
       await this.cartService.addItem(cartId, parseAddCartItem(body), locale),
     );
+  }
+
+  @Patch('items/:sku')
+  async updateQuantity(
+    @Cookies(CART_COOKIE) cartId: string | undefined,
+    @Param('sku') sku: string,
+    @Body() body: unknown,
+    @Query('locale', ParseLocalePipe) locale: Locale,
+    @Res({ passthrough: true }) response: unknown,
+  ): Promise<Cart> {
+    const { quantity } = parseUpdateCartItem(body);
+    return this.answer(
+      response,
+      await this.cartService.updateQuantity(cartId, sku, quantity, locale),
+    );
+  }
+
+  @Delete('items/:sku')
+  async removeItem(
+    @Cookies(CART_COOKIE) cartId: string | undefined,
+    @Param('sku') sku: string,
+    @Query('locale', ParseLocalePipe) locale: Locale,
+    @Res({ passthrough: true }) response: unknown,
+  ): Promise<Cart> {
+    return this.answer(response, await this.cartService.removeItem(cartId, sku, locale));
   }
 
   /** Every change answers with the whole cart, and keeps the cookie for another 14 days. */

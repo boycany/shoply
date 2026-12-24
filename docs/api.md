@@ -180,11 +180,15 @@ interface ErrorResponse {
 
 - Body：`{ quantity: number }`，修改後的數量，至少 1，不能超過庫存。要移除時使用 `DELETE`
 - 回傳：`Cart`
-- 錯誤：`404 CART_ITEM_NOT_FOUND`、`409 INSUFFICIENT_STOCK`、`400 VALIDATION_FAILED`
+- 錯誤：
+  - `400 VALIDATION_FAILED`
+  - `404 CART_ITEM_NOT_FOUND`：購物車沒有這個 sku，或沒有購物車
+  - `404 PRODUCT_NOT_FOUND`：商品已下架，只能移除
+  - `409 INSUFFICIENT_STOCK`：`details` 與加入商品時相同
 
 ### `DELETE /cart/items/:sku`
 
-移除品項。
+移除品項，已下架的也可以移除。
 
 - 回傳：`Cart`
 - 錯誤：`404 CART_ITEM_NOT_FOUND`

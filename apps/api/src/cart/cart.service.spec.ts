@@ -182,4 +182,82 @@ describe('CartService', () => {
       expect(model.findOneAndUpdate).toHaveBeenCalledTimes(3);
     });
   });
+
+  describe('changing an item', () => {
+    const cart = {
+      _id: 'cart-1',
+      items: [{ productId: 'p001', sku: 'p001-s', quantity: 4, priceWhenAdded: 80 }],
+    };
+    const NOT_IN_CART = { status: 404, response: { code: 'CART_ITEM_NOT_FOUND' } };
+
+    beforeEach(() => {
+      model.findById.mockReturnValue(query(cart));
+      model.findOneAndUpdate.mockReturnValue(query(cart));
+      products.findById.mockResolvedValue({
+        price: 100,
+        variants: [{ sku: 'p001-s', stock: 5 }],
+      });
+    });
+
+    it('sets the quantity, and leaves the price when added as it is', async () => {
+      const change = await service.updateQuantity('cart-1', 'p001-s', 5, 'en');
+
+      expect(change.cartId).toBe('cart-1');
+      expect(model.findOneAndUpdate).toHaveBeenCalledExactlyOnceWith(
+        { _id: 'cart-1', 'items.sku': 'p001-s' },
+        { $set: { 'items.$.quantity': 5, updatedAt: expect.any(Date) } },
+        { returnDocument: 'after' },
+      );
+    });
+
+    it('refuses a quantity above the stock', async () => {
+      await expect(service.updateQuantity('cart-1', 'p001-s', 6, 'en')).rejects.toMatchObject({
+        status: 409,
+        response: { details: { sku: 'p001-s', availableStock: 5, quantityInCart: 4 } },
+      });
+      expect(model.findOneAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it('cannot change the quantity of a discontinued item', async () => {
+      products.findById.mockResolvedValue(null);
+
+      await expect(service.updateQuantity('cart-1', 'p001-s', 1, 'en')).rejects.toMatchObject({
+        status: 404,
+        response: { code: 'PRODUCT_NOT_FOUND' },
+      });
+    });
+
+    it('removes an item, even when its product is discontinued', async () => {
+      products.findById.mockResolvedValue(null);
+
+      await service.removeItem('cart-1', 'p001-s', 'en');
+
+      expect(model.findOneAndUpdate).toHaveBeenCalledExactlyOnceWith(
+        { _id: 'cart-1', 'items.sku': 'p001-s' },
+        { $pull: { items: { sku: 'p001-s' } }, $set: { updatedAt: expect.any(Date) } },
+        { returnDocument: 'after' },
+      );
+    });
+
+    it('answers 404 without a cart', async () => {
+      await expect(service.updateQuantity(undefined, 'p001-s', 1, 'en')).rejects.toMatchObject(
+        NOT_IN_CART,
+      );
+      await expect(service.removeItem(undefined, 'p001-s', 'en')).rejects.toMatchObject(
+        NOT_IN_CART,
+      );
+    });
+
+    it('answers 404 for an item that is not in the cart, or has just been removed', async () => {
+      model.findOneAndUpdate.mockReturnValue(query(null));
+
+      await expect(service.updateQuantity('cart-1', 'other', 1, 'en')).rejects.toMatchObject(
+        NOT_IN_CART,
+      );
+      await expect(service.updateQuantity('cart-1', 'p001-s', 1, 'en')).rejects.toMatchObject(
+        NOT_IN_CART,
+      );
+      await expect(service.removeItem('cart-1', 'p001-s', 'en')).rejects.toMatchObject(NOT_IN_CART);
+    });
+  });
 });
