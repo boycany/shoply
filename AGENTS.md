@@ -81,7 +81,7 @@ workspace folder: it creates a second lockfile.
 apps/web/               Angular 22 frontend
 apps/api/               NestJS 12 backend (see apps/api/AGENTS.md)
 packages/shared-types/  API contract shared by web and api
-docs/                   Plan, data model, API spec, ADRs
+docs/                   Plan, data model, API spec, ADRs; tutorial/ has notes on how each step was built
 ```
 
 - **`shared-types` holds the API contract only**: the shapes that cross HTTP. No
