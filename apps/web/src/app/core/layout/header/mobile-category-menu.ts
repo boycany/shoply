@@ -13,7 +13,6 @@ import { RouterLink } from '@angular/router';
 import { ChevronDownIcon } from '../../../shared/ui/icons/chevron-down-icon';
 import { CloseIcon } from '../../../shared/ui/icons/close-icon';
 import { CategoriesStore } from '../../../stores/categories.store';
-import { LanguageLink } from './language-link';
 import { MobileMenuStore } from './mobile-menu.store';
 
 /**
@@ -26,7 +25,7 @@ import { MobileMenuStore } from './mobile-menu.store';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChevronDownIcon, CloseIcon, LanguageLink, RouterLink],
+  imports: [ChevronDownIcon, CloseIcon, RouterLink],
   selector: 'app-mobile-category-menu',
   templateUrl: './mobile-category-menu.html',
 })

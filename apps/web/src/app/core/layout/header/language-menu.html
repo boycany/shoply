@@ -1,0 +1,40 @@
+<button
+  #button
+  type="button"
+  aria-controls="language-list"
+  [attr.aria-expanded]="isOpen()"
+  (click)="toggle()"
+  class="flex h-10 items-center gap-1 p-2 text-body-sm text-primary-dark hover:text-primary"
+>
+  <span>{{ current.code }}<span class="sr-only" i18n="@@language.change">，切換語言</span></span>
+  <app-chevron-down-icon [class.rotate-180]="isOpen()" />
+</button>
+
+<!-- Always in the page, so aria-controls has something to point to -->
+<div
+  id="language-list"
+  [hidden]="!isOpen()"
+  class="absolute top-full left-0 z-20 min-w-28 border border-line bg-white py-2 text-body-sm whitespace-nowrap motion-safe:animate-panel-in"
+>
+  <p id="language-title" class="px-2 py-1.5 text-primary-dark" i18n="@@language.title">語言</p>
+  <ul aria-labelledby="language-title">
+    @for (language of choices(); track language.locale) {
+      <li>
+        @if (language.locale === current.locale) {
+          <span aria-current="true" class="block px-2 py-1.5 text-primary-dark">{{
+            language.name
+          }}</span>
+        } @else {
+          <!-- (click): the back button may bring this page back exactly as it was left -->
+          <a
+            [href]="language.href"
+            [hreflang]="language.locale"
+            (click)="close()"
+            class="block px-2 py-1.5 text-muted hover:text-primary-dark"
+            >{{ language.name }}</a
+          >
+        }
+      </li>
+    }
+  </ul>
+</div>

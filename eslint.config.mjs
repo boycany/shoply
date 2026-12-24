@@ -111,8 +111,6 @@ export default defineConfig(
     rules: {
       // NgOptimizedImage (ngSrc) for images: sizing, lazy loading and priority hints.
       '@angular-eslint/template/prefer-ngsrc': 'error',
-      // These components put the text into the link themselves.
-      '@angular-eslint/template/elements-content': ['error', { allowList: ['appLanguageLink'] }],
     },
   },
 
@@ -128,6 +126,7 @@ export default defineConfig(
           checkDuplicateId: false,
           // Attributes whose value is not text for people; add new ones here.
           ignoreAttributes: [
+            'aria-controls',
             'aria-current',
             'aria-haspopup',
             'aria-labelledby',
