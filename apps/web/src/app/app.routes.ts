@@ -21,6 +21,11 @@ export const routes: Routes = [
       import('./features/product-detail/product-detail-page').then((m) => m.ProductDetailPage),
   },
   {
+    path: 'cart',
+    title: $localize`:@@cart.title:購物車`,
+    loadComponent: () => import('./features/cart/cart-page').then((m) => m.CartPage),
+  },
+  {
     path: 'search',
     // The page adds the keyword.
     title: $localize`:@@search.submit:搜尋`,

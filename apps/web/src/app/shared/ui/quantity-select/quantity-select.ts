@@ -15,6 +15,7 @@ import { ChevronDownIcon } from '../icons/chevron-down-icon';
   templateUrl: './quantity-select.html',
 })
 export class QuantitySelect {
+  /** May be above `max` (the stock went down): it is shown, but cannot be picked again. */
   readonly value = model.required<number>();
   /** Highest quantity offered; at least 1 is always listed. */
   readonly max = input.required<number>();

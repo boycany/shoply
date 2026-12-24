@@ -16,3 +16,4 @@
 | [4-5](4-5-change-remove-item.md) | `PATCH`、`DELETE /cart/items/:sku`：冪等、只更新需要的部分       |
 | [4-7](4-7-cart-store.md)         | 前端的 `CartStore`：以後端的回答為準、排隊送出修改               |
 | [4-8](4-8-add-to-cart.md)        | 通知元件與「加入購物車」按鈕：螢幕閱讀器、等待中的按鈕、錯誤訊息 |
+| [4-9](4-9-cart-page.md)          | 購物車頁：各種狀況的畫面、數量的還原、移除後的焦點               |

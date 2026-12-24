@@ -36,6 +36,18 @@ describe('QuantitySelect', () => {
     expect(select().value).toBe('2');
   });
 
+  it('shows a value above the maximum, which cannot be picked again', () => {
+    render(5, 3);
+
+    expect(select().value).toBe('5');
+    expect(select().selectedOptions[0].disabled).toBe(true);
+
+    fixture.componentRef.setInput('value', 3);
+    fixture.detectChanges();
+    expect(optionValues()).toEqual(['1', '2', '3']);
+    expect(select().value).toBe('3');
+  });
+
   it('reports the chosen quantity as a number', () => {
     render(1, 3);
 
