@@ -143,11 +143,13 @@ interface ErrorResponse {
 
 修改購物車的 API 皆回傳**更新後的整個購物車**，前端不需要再查詢一次。
 
-購物車何時建立、cookie 的詳細設定，於階段 4 決定。
+第一次加入商品時才建立購物車，14 天沒有修改就刪除。cookie 的設定、數量與庫存的規則見 [ADR 0021](decisions/0021-cart-rules.md)。
+
+三支修改的 API 與 `GET /cart` 都接受 `locale` 參數（見[語言](#語言)），決定回傳的商品名稱與規格的語言。
 
 ### `GET /cart`
 
-取得目前訪客的購物車。
+取得目前訪客的購物車。還沒有購物車時，回傳沒有品項的購物車。
 
 - 回傳：`Cart`
 
@@ -155,7 +157,7 @@ interface ErrorResponse {
 
 加入商品。同一 sku 已在購物車中時，累加數量。
 
-- Body：`{ productId: string; sku: string; quantity: number }`
+- Body：`{ productId: string; sku: string; quantity: number }`，`quantity` 是 1 到 20 的整數。累加後的合計可以超過 20，但不能超過庫存
 - 回傳：`Cart`
 - 錯誤：`404 PRODUCT_NOT_FOUND`、`409 INSUFFICIENT_STOCK`、`400 VALIDATION_FAILED`
 
@@ -163,7 +165,7 @@ interface ErrorResponse {
 
 修改品項數量。
 
-- Body：`{ quantity: number }`
+- Body：`{ quantity: number }`，修改後的數量，至少 1，不能超過庫存。要移除時使用 `DELETE`
 - 回傳：`Cart`
 - 錯誤：`404 CART_ITEM_NOT_FOUND`、`409 INSUFFICIENT_STOCK`、`400 VALIDATION_FAILED`
 

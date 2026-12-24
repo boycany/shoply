@@ -122,7 +122,7 @@ interface Category {
 interface Cart {
   _id: string; // 存在訪客的 cookie 中
   items: CartItem[]; // 嵌入
-  updatedAt: Date; // 可用來清除長期未使用的購物車
+  updatedAt: Date; // TTL 索引：14 天沒有修改就由 MongoDB 刪除
 }
 
 interface CartItem {
@@ -144,7 +144,7 @@ interface CartItem {
 | 情況           | 處理方式                                       |
 | -------------- | ---------------------------------------------- |
 | 價格變動       | 以目前價格顯示與計算，並提示價格已變動         |
-| 庫存不足       | 品項標示為無法購買                             |
+| 庫存不足、售完 | 品項標示為無法購買，不計入件數與小計           |
 | 商品下架或刪除 | 品項顯示「此商品已下架」，不影響購物車其他內容 |
 
 ## 資料庫欄位與 API 欄位
