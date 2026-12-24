@@ -10,6 +10,7 @@
     "categories.closeMenu": "關閉分類選單",
     "header.openSearch": "開啟搜尋",
     "header.cart": "購物車",
+    "header.cartQuantity": "{VAR_PLURAL, plural, other {，{INTERPOLATION} 件商品}}",
     "header.openCategoryMenu": "開啟分類選單",
     "categories.loadError": "分類載入失敗",
     "common.retry": " 重試 ",

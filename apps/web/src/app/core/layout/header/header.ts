@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { CartIcon } from '../../../shared/ui/icons/cart-icon';
 import { MenuIcon } from '../../../shared/ui/icons/menu-icon';
 import { SearchIcon } from '../../../shared/ui/icons/search-icon';
+import { CartStore } from '../../../stores/cart.store';
 import { CategoriesStore } from '../../../stores/categories.store';
 import { CategoryMegaMenu } from './category-mega-menu';
 import { CategoryMenuStore } from './category-menu.store';
@@ -38,6 +39,7 @@ import { SearchPanelStore } from './search-panel.store';
 })
 export class Header {
   protected readonly categoriesStore = inject(CategoriesStore);
+  protected readonly cart = inject(CartStore);
 
   /** The category navigation together with its open panel. */
   private readonly menuArea = viewChild.required<ElementRef<HTMLElement>>('menuArea');

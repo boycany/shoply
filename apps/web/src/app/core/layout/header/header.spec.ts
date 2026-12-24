@@ -2,6 +2,7 @@ import { signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { CartStore } from '../../../stores/cart.store';
 import { CategoriesStore, type CategoriesLoadState } from '../../../stores/categories.store';
 import type { CategoryNode } from '../../../stores/category-tree';
 import { HOVER_DELAY_MS } from './category-menu.store';
@@ -40,17 +41,20 @@ describe('Header', () => {
   let tree: WritableSignal<CategoryNode[]>;
   let loadState: WritableSignal<CategoriesLoadState>;
   let reload: ReturnType<typeof vi.fn>;
+  let cartQuantity: WritableSignal<number>;
 
   beforeEach(async () => {
     tree = signal(TREE);
     loadState = signal('ready');
     reload = vi.fn();
+    cartQuantity = signal(0);
     await TestBed.configureTestingModule({
       imports: [Header],
       providers: [
         provideRouter([]),
         // Loading is covered by the CategoriesStore tests; here the header just needs a tree.
         { provide: CategoriesStore, useValue: { tree, loadState, reload } },
+        { provide: CartStore, useValue: { totalQuantity: cartQuantity } },
       ],
     }).compileComponents();
 
@@ -91,7 +95,7 @@ describe('Header', () => {
 
   it('renders the logo, the cart link and one button per root category', () => {
     expect(host.querySelector('a[href="/"]')?.textContent?.trim()).toBe('Shoply');
-    expect(host.querySelector('a[aria-label="購物車"]')?.getAttribute('href')).toBe('/cart');
+    expect(host.querySelector('a[href="/cart"]')?.getAttribute('href')).toBe('/cart');
     expect(
       Array.from(host.querySelectorAll('nav button')).map((button) => button.textContent?.trim()),
     ).toEqual(['分類 A', '分類 B']);
@@ -183,7 +187,7 @@ describe('Header', () => {
   it('closes when focus moves to an element outside the menu', () => {
     const button = trigger('分類 A');
     clickWithMouse(button);
-    const cartLink = host.querySelector<HTMLElement>('a[aria-label="購物車"]');
+    const cartLink = host.querySelector<HTMLElement>('a[href="/cart"]');
 
     button.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: cartLink }));
     fixture.detectChanges();
@@ -200,6 +204,31 @@ describe('Header', () => {
     fixture.detectChanges();
 
     expect(trigger('分類 B').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  describe('cart link', () => {
+    function cartLinkText(): string | undefined {
+      return host.querySelector('a[href="/cart"]')?.textContent?.replace(/\s+/g, '');
+    }
+
+    it('shows no number while the cart is empty', () => {
+      expect(cartLinkText()).toBe('購物車');
+    });
+
+    it('shows how many products are in the cart, in words for screen readers', () => {
+      cartQuantity.set(3);
+      fixture.detectChanges();
+
+      expect(cartLinkText()).toBe('購物車3，3件商品');
+      expect(host.querySelector('a[href="/cart"] span[aria-hidden]')?.textContent).toContain('3');
+    });
+
+    it('keeps the number short', () => {
+      cartQuantity.set(120);
+      fixture.detectChanges();
+
+      expect(cartLinkText()).toBe('購物車99+，120件商品');
+    });
   });
 
   it('opens the mobile category menu from the menu button', () => {

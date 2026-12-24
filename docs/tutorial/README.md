@@ -14,3 +14,4 @@
 | [4-3](4-3-read-cart.md)          | `GET /cart`：純函式、N+1 查詢、可辨識聯集                  |
 | [4-4](4-4-add-item.md)           | `POST /cart/items`：同時送出的請求、條件式更新、驗證輸入   |
 | [4-5](4-5-change-remove-item.md) | `PATCH`、`DELETE /cart/items/:sku`：冪等、只更新需要的部分 |
+| [4-7](4-7-cart-store.md)         | 前端的 `CartStore`：以後端的回答為準、排隊送出修改         |

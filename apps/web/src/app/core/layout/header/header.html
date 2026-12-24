@@ -24,11 +24,23 @@
       </button>
       <a
         routerLink="/cart"
-        aria-label="購物車"
-        i18n-aria-label="@@header.cart"
-        class="flex h-10 items-center p-2 text-primary-dark hover:text-primary"
+        class="relative flex h-10 items-center p-2 text-primary-dark hover:text-primary"
       >
         <app-cart-icon />
+        <span class="sr-only" i18n="@@header.cart">購物車</span>
+        @let cartQuantity = cart.totalQuantity();
+        @if (cartQuantity > 0) {
+          <!-- Over the corner of the icon, so it takes no room in the row; longer ones grow to the
+               right, away from the icon -->
+          <span
+            aria-hidden="true"
+            class="absolute top-0.5 left-4 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-dark px-1 text-[0.625rem] leading-none font-medium text-white"
+            >{{ cartQuantity > 99 ? '99+' : cartQuantity }}</span
+          >
+          <span class="sr-only" i18n="@@header.cartQuantity">{cartQuantity, plural,
+            other {，{{ cartQuantity }} 件商品}
+          }</span>
+        }
       </a>
       <!-- Small screens only: the category bar below is hidden there -->
       <button
