@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { CloseIcon } from '../../../shared/ui/icons/close-icon';
 import { SearchBox } from '../../../shared/ui/search-box/search-box';
 import { SearchPanelStore } from './search-panel.store';
+import { showModal } from './show-modal';
 import { SUGGESTED_KEYWORDS } from './suggested-keywords';
 
 /**
@@ -38,7 +39,7 @@ export class SearchPanel {
       const dialog = this.dialog().nativeElement;
       const isOpen = this.panel.isOpen();
       if (isOpen && !dialog.open) {
-        dialog.showModal();
+        showModal(dialog);
       } else if (!isOpen && dialog.open) {
         dialog.close();
       }

@@ -86,8 +86,9 @@ html:has(dialog:modal) {
   overflow: hidden;
 }
 
-/* Keeps the room of a visible scrollbar, so the page does not jump sideways when it goes away */
-html {
+/* That takes a visible scrollbar away; keep its room, so the page does not jump sideways. Only on
+   pages that have one (see showModal() in show-modal.ts): elsewhere it would be a blank strip. */
+html.has-scrollbar:has(dialog:modal) {
   scrollbar-gutter: stable;
 }
 
