@@ -13,6 +13,8 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tap } from 'rxjs';
 
+import { MAX_QUANTITY_PER_ADD } from '@shoply/shared-types';
+
 import { ProductsApi } from '../../data-access/products.api';
 import {
   buildOptionGroups,
@@ -20,9 +22,6 @@ import {
   initialSelection,
   selectOption as nextSelection,
 } from './variant-selection';
-
-/** Most units of one variant a customer can choose at once. */
-export const MAX_QUANTITY = 20;
 
 /** At or below this stock (but not sold out), the page shows a "僅剩 N 件" hint. */
 export const LOW_STOCK_THRESHOLD = 5;
@@ -103,8 +102,8 @@ export const ProductDetailStore = signalStore(
     price: computed(() => selectedVariant()?.price ?? product()?.price),
     /** The chosen variant can be selected and viewed, but has no stock. */
     isSelectedSoldOut: computed(() => selectedVariant()?.stock === 0),
-    /** MAX_QUANTITY, or the stock when there is less. */
-    maxQuantity: computed(() => Math.min(MAX_QUANTITY, selectedVariant()?.stock ?? 0)),
+    /** MAX_QUANTITY_PER_ADD, or the stock when there is less. */
+    maxQuantity: computed(() => Math.min(MAX_QUANTITY_PER_ADD, selectedVariant()?.stock ?? 0)),
     /** The stock when it is low (1 to LOW_STOCK_THRESHOLD), otherwise undefined. */
     lowStock: computed(() => {
       const stock = selectedVariant()?.stock;

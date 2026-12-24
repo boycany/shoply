@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef, signal, type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { Product, Variant } from '@shoply/shared-types';
+import { MAX_QUANTITY_PER_ADD, type Product, type Variant } from '@shoply/shared-types';
 
-import { LOW_STOCK_THRESHOLD, MAX_QUANTITY, ProductDetailStore } from './product-detail.store';
+import { LOW_STOCK_THRESHOLD, ProductDetailStore } from './product-detail.store';
 
 /** Same shape as seed product p001: white only comes in 128GB, and that one is sold out. */
 const PHONE_VARIANTS: Variant[] = [
@@ -223,10 +223,10 @@ describe('ProductDetailStore', () => {
       expect(store.isSelectedSoldOut()).toBe(true);
     });
 
-    it('caps the quantity at MAX_QUANTITY when there is plenty of stock', async () => {
+    it('caps the quantity at MAX_QUANTITY_PER_ADD when there is plenty of stock', async () => {
       await load(product('p002', [{ sku: 'many', options: { color: '銀' }, stock: 30 }]));
 
-      expect(store.maxQuantity()).toBe(MAX_QUANTITY);
+      expect(store.maxQuantity()).toBe(MAX_QUANTITY_PER_ADD);
       expect(store.lowStock()).toBeUndefined();
     });
 

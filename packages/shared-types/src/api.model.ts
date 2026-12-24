@@ -11,7 +11,7 @@ export interface Page<T> {
         "statusCode": 409,
         "code": "INSUFFICIENT_STOCK",
         "message": "Insufficient stock",
-        "details": { "sku": "p001-black", "available": 3 },
+        "details": { "sku": "p001-black", "availableStock": 3, "quantityInCart": 2 },
         "requestId": "a1b2c3"
     }
  */
@@ -21,6 +21,17 @@ export interface ErrorResponse {
   message: string;
   details?: Record<string, unknown>;
   requestId: string;
+}
+
+/** The codes the API answers with so far; see docs/api.md for which endpoint uses which. */
+export type ErrorCode =
+  'VALIDATION_FAILED' | 'PRODUCT_NOT_FOUND' | 'CART_ITEM_NOT_FOUND' | 'INSUFFICIENT_STOCK';
+
+/** The `details` of INSUFFICIENT_STOCK: enough to tell the customer how many more they can add. */
+export interface InsufficientStockDetails {
+  sku: string;
+  availableStock: number;
+  quantityInCart: number;
 }
 
 export const SORT_OPTIONS = ['relevance', 'price-asc', 'price-desc', 'newest'] as const;

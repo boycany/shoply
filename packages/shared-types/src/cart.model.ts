@@ -45,3 +45,17 @@ export interface DiscontinuedCartItem extends CartItemBase {
 }
 
 export type CartItemPriceChange = 'none' | 'decreased' | 'increased';
+
+/**
+ * The most units `POST /cart/items` takes at once. Adding again may bring the cart above it, up
+ * to the stock.
+ */
+export const MAX_QUANTITY_PER_ADD = 20;
+
+/** The body of `POST /cart/items`. */
+export interface AddCartItemRequest {
+  productId: string;
+  sku: string;
+  /** From 1 to MAX_QUANTITY_PER_ADD. */
+  quantity: number;
+}

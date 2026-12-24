@@ -61,12 +61,12 @@ interface ErrorResponse {
   "statusCode": 409,
   "code": "INSUFFICIENT_STOCK",
   "message": "Insufficient stock",
-  "details": { "sku": "p001-black", "available": 3 },
+  "details": { "sku": "p001-black", "availableStock": 3, "quantityInCart": 2 },
   "requestId": "a1b2c3"
 }
 ```
 
-由 NestJS 的 Exception Filter 統一轉換，於階段 5 實作。詳見 [ADR 0008](decisions/0008-unified-error-response.md)。
+由 NestJS 的 Exception Filter 統一轉換，於階段 5 實作。購物車的 API 已經先回傳 `code`、`message` 與 `details`，還沒有 `requestId`。詳見 [ADR 0008](decisions/0008-unified-error-response.md)。
 
 下文各 API 列出的錯誤代碼為初版命名，實作時可調整。
 
@@ -167,8 +167,12 @@ interface ErrorResponse {
 加入商品。同一 sku 已在購物車中時，累加數量。
 
 - Body：`{ productId: string; sku: string; quantity: number }`，`quantity` 是 1 到 20 的整數。累加後的合計可以超過 20，但不能超過庫存
-- 回傳：`Cart`
-- 錯誤：`404 PRODUCT_NOT_FOUND`、`409 INSUFFICIENT_STOCK`、`400 VALIDATION_FAILED`
+- 回傳：`Cart`（200），並重新設定 cookie 的期限
+- 錯誤：
+  - `400 VALIDATION_FAILED`
+  - `404 PRODUCT_NOT_FOUND`：商品不存在，或商品沒有這個 sku
+  - `409 INSUFFICIENT_STOCK`：`details` 是 `{ sku, availableStock, quantityInCart }`
+  - `503`：購物車同時被多個請求修改，重試後仍無法加入
 
 ### `PATCH /cart/items/:sku`
 

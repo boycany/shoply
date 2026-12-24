@@ -1,12 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { HttpStatus, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import type { Cart, Locale } from '@shoply/shared-types';
+import type {
+  AddCartItemRequest,
+  Cart,
+  InsufficientStockDetails,
+  Locale,
+} from '@shoply/shared-types';
 
+import { ApiException } from '../errors/api-exception.js';
 import { ProductsService } from '../products/products.service.js';
 import { toCart } from './cart.mapper.js';
 import { CartEntity, type CartItemEntity } from './schemas/cart.schema.js';
+
+/** How often adding an item starts again when another request changed the cart in between. */
+const MAX_ATTEMPTS = 3;
+
+/** A changed cart, and the ID for the visitor's cookie: a new one when the cart is new. */
+export interface CartChange {
+  cartId: string;
+  cart: Cart;
+}
 
 @Injectable()
 export class CartService {
@@ -21,6 +37,104 @@ export class CartService {
     return this.describe(cart?.items ?? [], locale);
   }
 
+  /**
+   * Adds units of a variant to the cart, on top of those already in it. The first item creates
+   * the cart. Stock is only checked, not reserved.
+   *
+   * Requests may arrive at the same time (two tabs, a double click). So the new quantity is never
+   * worked out here and written back: the later write would undo the earlier one. The cart is
+   * read only to choose the update; the update itself carries its condition in the filter, and
+   * MongoDB runs updates of one document one after the other.
+   */
+  async addItem(
+    cartId: string | undefined,
+    { productId, sku, quantity }: AddCartItemRequest,
+    locale: Locale,
+  ): Promise<CartChange> {
+    const { price, stock } = await this.findVariant(productId, sku);
+    const item: CartItemEntity = { productId, sku, quantity, priceWhenAdded: price };
+
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const cart = cartId === undefined ? null : await this.findCart(cartId);
+      const quantityInCart = cart?.items.find((existing) => existing.sku === sku)?.quantity ?? 0;
+      if (quantityInCart + quantity > stock) {
+        throw insufficientStock({ sku, availableStock: stock, quantityInCart });
+      }
+
+      // An update finds nothing when the cart changed after it was read; then start again.
+      const changed = !cart
+        ? await this.createCart(item)
+        : quantityInCart > 0
+          ? await this.increaseQuantity(cart._id, item, stock)
+          : await this.appendItem(cart._id, item);
+      if (changed) {
+        return { cartId: changed._id, cart: await this.describe(changed.items, locale) };
+      }
+    }
+
+    throw new ServiceUnavailableException('The cart is being changed elsewhere. Try again.');
+  }
+
+  /**
+   * Always with an ID of its own, even when the cookie holds one whose cart has expired: an ID
+   * chosen by the browser could be one that somebody else knows.
+   */
+  private async createCart(item: CartItemEntity): Promise<CartEntity> {
+    const cart: CartEntity = { _id: randomUUID(), items: [item], updatedAt: new Date() };
+    await this.cartModel.create(cart);
+    return cart;
+  }
+
+  /** null when the item is gone, or when its quantity has grown so much that this is too many. */
+  private increaseQuantity(
+    cartId: string,
+    { sku, quantity, priceWhenAdded }: CartItemEntity,
+    stock: number,
+  ): Promise<CartEntity | null> {
+    return this.cartModel
+      .findOneAndUpdate(
+        { _id: cartId, items: { $elemMatch: { sku, quantity: { $lte: stock - quantity } } } },
+        {
+          // `$` is the item that $elemMatch found.
+          $inc: { 'items.$.quantity': quantity },
+          // The customer has just seen the current price, so there is no change to point out.
+          $set: { 'items.$.priceWhenAdded': priceWhenAdded, updatedAt: new Date() },
+        },
+        { returnDocument: 'after' },
+      )
+      .lean<CartEntity>()
+      .exec();
+  }
+
+  /** null when the cart is gone, or when it holds this SKU by now: it may appear only once. */
+  private appendItem(cartId: string, item: CartItemEntity): Promise<CartEntity | null> {
+    return this.cartModel
+      .findOneAndUpdate(
+        { _id: cartId, 'items.sku': { $ne: item.sku } },
+        { $push: { items: item }, $set: { updatedAt: new Date() } },
+        { returnDocument: 'after' },
+      )
+      .lean<CartEntity>()
+      .exec();
+  }
+
+  /** The current price and stock of a variant, or a 404 when the shop does not have it. */
+  private async findVariant(
+    productId: string,
+    sku: string,
+  ): Promise<{ price: number; stock: number }> {
+    const product = await this.productsService.findById(productId);
+    const variant = product?.variants.find((candidate) => candidate.sku === sku);
+    if (!product || !variant) {
+      throw new ApiException(
+        HttpStatus.NOT_FOUND,
+        'PRODUCT_NOT_FOUND',
+        `Product "${productId}" with SKU "${sku}" not found.`,
+      );
+    }
+    return { price: variant.price ?? product.price, stock: variant.stock };
+  }
+
   private findCart(cartId: string): Promise<CartEntity | null> {
     return this.cartModel.findById(cartId).lean<CartEntity>().exec();
   }
@@ -31,4 +145,13 @@ export class CartService {
     const products = productIds.length > 0 ? await this.productsService.findByIds(productIds) : [];
     return toCart(items, products, locale);
   }
+}
+
+function insufficientStock(details: InsufficientStockDetails): ApiException {
+  return new ApiException(
+    HttpStatus.CONFLICT,
+    'INSUFFICIENT_STOCK',
+    `Only ${details.availableStock} of "${details.sku}" left, ${details.quantityInCart} of them already in the cart.`,
+    { ...details },
+  );
 }
