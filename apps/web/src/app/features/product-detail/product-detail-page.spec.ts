@@ -1,4 +1,5 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
@@ -6,6 +7,8 @@ import { provideRouter } from '@angular/router';
 
 import type { Product } from '@shoply/shared-types';
 
+import { CartStore } from '../../stores/cart.store';
+import { NotificationStore } from '../../stores/notification.store';
 import { ProductDetailPage } from './product-detail-page';
 import { ProductDetailStore, type ProductPageState } from './product-detail.store';
 
@@ -39,6 +42,8 @@ describe('ProductDetailPage', () => {
   let lowStock: WritableSignal<number | undefined>;
   let setQuantity: ReturnType<typeof vi.fn>;
   let reload: ReturnType<typeof vi.fn>;
+  let addItem: ReturnType<typeof vi.fn>;
+  let isPending: WritableSignal<boolean>;
 
   /** Renders the page with a fake store; loading and selection are tested in the store. */
   function render(current: Product | undefined, pageState: ProductPageState = 'ready'): void {
@@ -47,6 +52,8 @@ describe('ProductDetailPage', () => {
     lowStock = signal(undefined);
     setQuantity = vi.fn();
     reload = vi.fn();
+    addItem = vi.fn().mockResolvedValue(undefined);
+    isPending = signal(false);
     TestBed.overrideComponent(ProductDetailPage, {
       set: {
         providers: [
@@ -72,6 +79,7 @@ describe('ProductDetailPage', () => {
               selectedOptions: signal({ color: '曜石黑' }),
               selectOption,
               isSelectedSoldOut,
+              selectedVariant: signal({ sku: 'p001-blk', options: {}, price: null, stock: 5 }),
               quantity: signal(1),
               maxQuantity: signal(20),
               lowStock,
@@ -89,6 +97,7 @@ describe('ProductDetailPage', () => {
       // The fake image URLs below have no preconnect tag in tests; skip NgOptimizedImage's check.
       providers: [
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://example.com'] },
+        { provide: CartStore, useValue: { addItem, isPending: () => isPending() } },
         // For the "回首頁" link on the not found message.
         provideRouter([]),
       ],
@@ -202,6 +211,59 @@ describe('ProductDetailPage', () => {
     expect(host.querySelector<HTMLSelectElement>('app-quantity-select select')?.disabled).toBe(
       true,
     );
+  });
+
+  describe('adding to the cart', () => {
+    function button(): HTMLButtonElement {
+      return host.querySelector('button[appButton]') as HTMLButtonElement;
+    }
+
+    it('adds the chosen variant and quantity, and says so', async () => {
+      render(product());
+
+      button().click();
+      await fixture.whenStable();
+
+      expect(addItem).toHaveBeenCalledWith({ productId: 'p001', sku: 'p001-blk', quantity: 1 });
+      expect(TestBed.inject(NotificationStore).info()?.text).toBe('已加入購物車');
+    });
+
+    it('explains why it failed', async () => {
+      render(product());
+      const details = { sku: 'p001-blk', availableStock: 5, quantityInCart: 5 };
+      addItem.mockRejectedValue(
+        new HttpErrorResponse({ status: 409, error: { code: 'INSUFFICIENT_STOCK', details } }),
+      );
+
+      button().click();
+      await fixture.whenStable();
+
+      const notifications = TestBed.inject(NotificationStore);
+      expect(notifications.error()?.text).toBe('庫存只剩 5 件，購物車已有 5 件。');
+      expect(notifications.info()).toBeNull();
+    });
+
+    it('ignores clicks while adding, but keeps the focus', () => {
+      render(product());
+      isPending.set(true);
+      fixture.detectChanges();
+
+      button().click();
+
+      expect(addItem).not.toHaveBeenCalled();
+      expect(button().textContent?.trim()).toBe('加入中…');
+      expect(button().getAttribute('aria-disabled')).toBe('true');
+      expect(button().disabled).toBe(false);
+    });
+
+    it('cannot add a sold-out variant', () => {
+      render(product());
+      isSelectedSoldOut.set(true);
+      fixture.detectChanges();
+
+      expect(button().disabled).toBe(true);
+      expect(button().textContent?.trim()).toBe('已售完');
+    });
   });
 
   it('sets the browser tab title', () => {

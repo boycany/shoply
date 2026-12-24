@@ -7,11 +7,12 @@
 
 ## 階段 4：購物車
 
-| 步驟                             | 主題                                                       |
-| -------------------------------- | ---------------------------------------------------------- |
-| [4-1](4-1-cart-schema.md)        | 購物車的 schema 與自動過期（TTL 索引）                     |
-| [4-2](4-2-visitor-cookie.md)     | 以 httpOnly cookie 辨識訪客                                |
-| [4-3](4-3-read-cart.md)          | `GET /cart`：純函式、N+1 查詢、可辨識聯集                  |
-| [4-4](4-4-add-item.md)           | `POST /cart/items`：同時送出的請求、條件式更新、驗證輸入   |
-| [4-5](4-5-change-remove-item.md) | `PATCH`、`DELETE /cart/items/:sku`：冪等、只更新需要的部分 |
-| [4-7](4-7-cart-store.md)         | 前端的 `CartStore`：以後端的回答為準、排隊送出修改         |
+| 步驟                             | 主題                                                             |
+| -------------------------------- | ---------------------------------------------------------------- |
+| [4-1](4-1-cart-schema.md)        | 購物車的 schema 與自動過期（TTL 索引）                           |
+| [4-2](4-2-visitor-cookie.md)     | 以 httpOnly cookie 辨識訪客                                      |
+| [4-3](4-3-read-cart.md)          | `GET /cart`：純函式、N+1 查詢、可辨識聯集                        |
+| [4-4](4-4-add-item.md)           | `POST /cart/items`：同時送出的請求、條件式更新、驗證輸入         |
+| [4-5](4-5-change-remove-item.md) | `PATCH`、`DELETE /cart/items/:sku`：冪等、只更新需要的部分       |
+| [4-7](4-7-cart-store.md)         | 前端的 `CartStore`：以後端的回答為準、排隊送出修改               |
+| [4-8](4-8-add-to-cart.md)        | 通知元件與「加入購物車」按鈕：螢幕閱讀器、等待中的按鈕、錯誤訊息 |

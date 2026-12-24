@@ -1,12 +1,16 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 
 import { ShoplyTitleStrategy } from '../../core/title/shoply-title-strategy';
+import { cartErrorMessage } from '../../shared/cart-error-message';
 import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
+import { Button } from '../../shared/ui/button/button';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { NotFound } from '../../shared/ui/not-found/not-found';
 import { QuantitySelect } from '../../shared/ui/quantity-select/quantity-select';
+import { CartStore } from '../../stores/cart.store';
+import { NotificationStore } from '../../stores/notification.store';
 import { ProductDetailSkeleton } from './product-detail-skeleton';
 import { ProductDetailStore } from './product-detail.store';
 import { VariantSelector } from './variant-selector';
@@ -15,6 +19,7 @@ import { VariantSelector } from './variant-selector';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Badge,
+    Button,
     LoadError,
     NgOptimizedImage,
     NotFound,
@@ -32,7 +37,15 @@ export class ProductDetailPage {
   readonly id = input.required<string>();
 
   protected readonly store = inject(ProductDetailStore);
+  private readonly cart = inject(CartStore);
+  private readonly notifications = inject(NotificationStore);
   private readonly titleStrategy = inject(ShoplyTitleStrategy);
+
+  /** The chosen variant is on its way to the cart. Another variant can be added meanwhile. */
+  protected readonly isAdding = computed(() => {
+    const variant = this.store.selectedVariant();
+    return !!variant && this.cart.isPending(variant.sku);
+  });
 
   constructor() {
     this.store.connectProductId(this.id);
@@ -47,5 +60,25 @@ export class ProductDetailPage {
       }
       // While loading, and after a load error, the route title (商品 | Shoply) stays.
     });
+  }
+
+  protected async addToCart(): Promise<void> {
+    const product = this.store.product();
+    const variant = this.store.selectedVariant();
+    // The button stays focusable while adding, so a second click arrives here.
+    if (!product || !variant || this.isAdding()) {
+      return;
+    }
+
+    try {
+      await this.cart.addItem({
+        productId: product.id,
+        sku: variant.sku,
+        quantity: this.store.quantity(),
+      });
+      this.notifications.show('info', $localize`:@@product.addedToCart:已加入購物車`);
+    } catch (error) {
+      this.notifications.show('error', cartErrorMessage(error));
+    }
   }
 }

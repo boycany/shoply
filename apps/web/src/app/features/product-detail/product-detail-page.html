@@ -85,6 +85,24 @@
             </p>
           </div>
 
+          <!-- aria-disabled rather than disabled while adding: a disabled button loses the focus -->
+          <button
+            appButton
+            type="button"
+            class="mt-8 w-full lg:w-auto lg:min-w-48"
+            [disabled]="!store.selectedVariant() || store.isSelectedSoldOut()"
+            [attr.aria-disabled]="isAdding() || null"
+            (click)="addToCart()"
+          >
+            @if (store.isSelectedSoldOut()) {
+              <ng-container i18n="@@product.soldOut">已售完</ng-container>
+            } @else if (isAdding()) {
+              <ng-container i18n="@@product.addingToCart">加入中…</ng-container>
+            } @else {
+              <ng-container i18n="@@product.addToCart">加入購物車</ng-container>
+            }
+          </button>
+
           <section class="mt-8">
             <h2 class="font-display text-h5 text-primary-dark" i18n="@@product.description">
               商品說明
