@@ -9,6 +9,7 @@
 
     <!-- Every item is 40px high with its content in the middle, so icons and text line up -->
     <div class="flex items-center gap-2 lg:justify-self-end">
+      <app-language-menu />
       <button
         type="button"
         aria-label="開啟搜尋"
@@ -19,7 +20,6 @@
       >
         <app-search-icon />
       </button>
-      <app-language-menu />
       <a
         routerLink="/cart"
         aria-label="購物車"
