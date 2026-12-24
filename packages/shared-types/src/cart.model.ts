@@ -1,29 +1,47 @@
-/** Don't need id, use http cookies got the cart from backend */
+/**
+ * The visitor's cart. The visitor is known by an httpOnly cookie, so the cart has no id here.
+ * Names, prices and stock are always the current ones of the products.
+ */
 export interface Cart {
+  /** In the order they were added. */
   items: CartItem[];
-  updatedAt: string;
-  /** 只計算可購買的品項 */
+  /** How many units can be bought: only items whose availability is "available" count. */
   totalQuantity: number;
-  /** 只計算可購買的品項 */
+  /** In New Taiwan dollars; counts the same items as totalQuantity. */
   subtotal: number;
 }
 
-export interface CartItem {
+/**
+ * Check `availability` first: a discontinued item has no name or price, and TypeScript only
+ * allows reading them once "discontinued" is ruled out.
+ */
+export type CartItem = ListedCartItem | DiscontinuedCartItem;
+
+interface CartItemBase {
   productId: string;
   sku: string;
+  quantity: number;
+}
+
+/** An item whose product is still in the shop, whether or not it can be bought right now. */
+export interface ListedCartItem extends CartItemBase {
+  /** "insufficient-stock": some are left, but fewer than the quantity in the cart. */
+  availability: 'available' | 'insufficient-stock' | 'out-of-stock';
+  /** In the language of the request, like the option values. */
   name: string;
   imageUrl: string;
   options: Record<string, string>;
-  quantity: number;
+  /** The current price of one unit. */
   unitPrice: number;
+  /** Only for telling the customer about a change; amounts use unitPrice. */
   priceWhenAdded: number;
   priceChange: CartItemPriceChange;
-  availability: CartItemAvailability;
   availableStock: number;
 }
 
-export type CartItemPriceChange = 'none' | 'decreased' | 'increased';
+/** The product, or this variant of it, is no longer in the shop, so nothing is known about it. */
+export interface DiscontinuedCartItem extends CartItemBase {
+  availability: 'discontinued';
+}
 
-/** 可購買, 庫存不足, 售完, 已下架 */
-export type CartItemAvailability =
-  'available' | 'insufficient-stock' | 'out-of-stock' | 'discontinued';
+export type CartItemPriceChange = 'none' | 'decreased' | 'increased';

@@ -25,6 +25,14 @@ export class ProductsService {
     return this.productModel.findById(id).lean<LeanProduct>().exec();
   }
 
+  /** The products with these IDs, in no particular order; IDs that do not exist are left out. */
+  findByIds(ids: string[]): Promise<LeanProduct[]> {
+    return this.productModel
+      .find({ _id: { $in: ids } })
+      .lean<LeanProduct[]>()
+      .exec();
+  }
+
   /** One page of the products that match the query, and how many match in total. */
   async findPage(query: ProductQuery): Promise<Page<LeanProduct>> {
     const { q, categoryId, sort, page, pageSize } = query;

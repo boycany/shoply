@@ -151,6 +151,15 @@ interface ErrorResponse {
 
 取得目前訪客的購物車。還沒有購物車時，回傳沒有品項的購物車。
 
+每個品項以 `availability` 表示能否購買，只有 `available` 計入 `totalQuantity` 與 `subtotal`：
+
+| `availability`       | 意思                 | 名稱、價格、庫存等欄位 |
+| -------------------- | -------------------- | ---------------------- |
+| `available`          | 可以購買             | 有                     |
+| `insufficient-stock` | 有庫存，但比數量少   | 有                     |
+| `out-of-stock`       | 售完                 | 有                     |
+| `discontinued`       | 商品或規格已經不存在 | 沒有                   |
+
 - 回傳：`Cart`
 
 ### `POST /cart/items`
