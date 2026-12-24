@@ -51,6 +51,7 @@
 
   /* Motion */
   --animate-panel-in: panel-in 250ms ease-out;
+  --animate-notification-in: notification-in 250ms ease-out;
   --animate-menu-open: menu-open 300ms ease-out;
   --animate-fade-in: fade-in 300ms ease-out;
 
@@ -58,6 +59,14 @@
     from {
       opacity: 0;
       transform: translateY(-6px);
+    }
+  }
+
+  /* Upwards: notifications sit at the bottom of the screen */
+  @keyframes notification-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
     }
   }
 
@@ -90,11 +99,14 @@ html:has(dialog:modal) {
   }
 }
 
-/* The height of the sticky header and a little more, so what gets the focus from the keyboard does
-   not end up behind it (WCAG 2.4.11). Not scroll-padding on html: that also counts for the header's
-   own buttons, and would scroll the page to the top when one of them gets the focus. */
-main :is(a, button, input, select, [tabindex]) {
+/* The height of the sticky header at the top, of a notification at the bottom, and a little more,
+   so what gets the focus from the keyboard does not end up behind them (WCAG 2.4.11). Not
+   scroll-padding on html: that also counts for the header's own buttons, and would scroll the page
+   to the top when one of them gets the focus. Only :focus-visible, so clicking
+   an option near an edge with the mouse does not move the page. */
+main :is(a, button, input, select, [tabindex]):focus-visible {
   scroll-margin-top: --spacing(20);
+  scroll-margin-bottom: --spacing(28);
 
   @variant lg {
     scroll-margin-top: --spacing(36);
