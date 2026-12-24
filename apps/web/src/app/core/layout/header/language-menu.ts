@@ -26,7 +26,7 @@ interface Language {
 }
 
 const LANGUAGES: readonly Language[] = [
-  { locale: 'zh-Hant', code: 'CH', name: $localize`:@@language.chinese:中文`, root: '' },
+  { locale: 'zh-Hant', code: 'ZH', name: $localize`:@@language.chinese:中文`, root: '' },
   { locale: 'en', code: 'EN', name: $localize`:@@language.english:英文`, root: '/en' },
 ];
 

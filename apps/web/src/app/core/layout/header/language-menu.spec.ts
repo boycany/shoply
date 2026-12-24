@@ -48,7 +48,7 @@ describe('LanguageMenu', () => {
   }
 
   it.each([
-    ['zh-Hant', 'CH'],
+    ['zh-Hant', 'ZH'],
     ['en', 'EN'],
   ])('shows the current language on the button: %s as %s', async (locale, code) => {
     await render(locale, '/');
