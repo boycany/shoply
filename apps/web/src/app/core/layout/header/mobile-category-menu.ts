@@ -14,7 +14,6 @@ import { ChevronDownIcon } from '../../../shared/ui/icons/chevron-down-icon';
 import { CloseIcon } from '../../../shared/ui/icons/close-icon';
 import { CategoriesStore } from '../../../stores/categories.store';
 import { MobileMenuStore } from './mobile-menu.store';
-import { showModal } from './show-modal';
 
 /**
  * The mobile category menu: a full-screen panel that unrolls from the top, one level of
@@ -44,7 +43,7 @@ export class MobileCategoryMenu {
       const dialog = this.dialog().nativeElement;
       const isOpen = this.menu.isOpen();
       if (isOpen && !dialog.open) {
-        showModal(dialog);
+        dialog.showModal();
       } else if (!isOpen && dialog.open) {
         dialog.close();
       }
