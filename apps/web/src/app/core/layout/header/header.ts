@@ -16,6 +16,9 @@ import { SearchPanelStore } from './search-panel.store';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    // Stays at the top while the page scrolls. On the host, not on <header>: a sticky element only
+    // sticks within its parent, and the host is exactly as high as <header>.
+    class: 'sticky top-0 z-20 block',
     '(document:click)': 'onDocumentClick($event)',
     '(keydown.escape)': 'closeAndFocusTrigger()',
   },

@@ -92,6 +92,17 @@ html.has-scrollbar:has(dialog:modal) {
   scrollbar-gutter: stable;
 }
 
+/* The height of the sticky header and a little more, so what gets the focus from the keyboard does
+   not end up behind it (WCAG 2.4.11). Not scroll-padding on html: that also counts for the header's
+   own buttons, and would scroll the page to the top when one of them gets the focus. */
+main :is(a, button, input, select, [tabindex]) {
+  scroll-margin-top: --spacing(20);
+
+  @variant lg {
+    scroll-margin-top: --spacing(36);
+  }
+}
+
 /* A thin diagonal line, bottom left to top right, marking a sold-out choice. Muted, so the line keeps a 3:1 contrast
    as a meaningful graphic (WCAG 1.4.11). */
 @utility sold-out-slash {
