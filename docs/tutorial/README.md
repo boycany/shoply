@@ -14,6 +14,7 @@
 | [4-3](4-3-read-cart.md)          | `GET /cart`：純函式、N+1 查詢、可辨識聯集                        |
 | [4-4](4-4-add-item.md)           | `POST /cart/items`：同時送出的請求、條件式更新、驗證輸入         |
 | [4-5](4-5-change-remove-item.md) | `PATCH`、`DELETE /cart/items/:sku`：冪等、只更新需要的部分       |
+| [4-6](4-6-test-with-mongodb.md)  | 以真的 MongoDB 測試（含執行方式）                                |
 | [4-7](4-7-cart-store.md)         | 前端的 `CartStore`：以後端的回答為準、排隊送出修改               |
 | [4-8](4-8-add-to-cart.md)        | 通知元件與「加入購物車」按鈕：螢幕閱讀器、等待中的按鈕、錯誤訊息 |
 | [4-9](4-9-cart-page.md)          | 購物車頁：各種狀況的畫面、數量的還原、移除後的焦點               |
