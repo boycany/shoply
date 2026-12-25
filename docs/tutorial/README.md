@@ -27,3 +27,4 @@
 | [4.5-1](4.5-1-home-sections.md) | 首頁區塊的資料模型：discriminator、儲存條件而不是結果 |
 | [4.5-2](4.5-2-get-home.md)      | `GET /home`：由後端組合資料，避免瀑布式的請求         |
 | [4.5-3](4.5-3-home-page.md)     | 首頁骨架：依 `type` 選擇元件、為什麼 store 放在全站   |
+| [4.5-4](4.5-4-carousel.md)      | 輪播：原生捲動與 scroll snap、兩個來源的狀態、`inert` |

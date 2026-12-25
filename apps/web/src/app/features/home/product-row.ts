@@ -18,7 +18,7 @@ import { ProductCard } from '../../shared/ui/product-card/product-card';
     >
       @for (product of products(); track product.id) {
         <li>
-          <app-product-card [product]="product" [headingLevel]="3" />
+          <app-product-card [product]="product" [headingLevel]="3" [priority]="priority()" />
         </li>
       }
     </ul>
@@ -27,4 +27,6 @@ import { ProductCard } from '../../shared/ui/product-card/product-card';
 export class ProductRow {
   readonly title = input.required<string>();
   readonly products = input.required<Product[]>();
+  /** Loads the images right away, for a row at the top of the page. */
+  readonly priority = input(false);
 }

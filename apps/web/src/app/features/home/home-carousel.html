@@ -1,0 +1,99 @@
+<section
+  aria-label="精選活動"
+  i18n-aria-label="@@carousel.label"
+  aria-roledescription="輪播"
+  i18n-aria-roledescription="@@carousel.role"
+  class="lg:mx-20 lg:pt-15"
+>
+  <div
+    #track
+    (scroll)="onScroll()"
+    class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] motion-safe:scroll-smooth"
+  >
+    @for (slide of slides(); track slide.id) {
+      <!-- inert: the slides out of view are left out for the keyboard and screen readers -->
+      <div
+        [attr.inert]="$index === carousel.index() ? null : ''"
+        class="flex w-full shrink-0 snap-start flex-col bg-primary-dark text-white lg:grid lg:h-146 lg:grid-cols-[19fr_13fr]"
+      >
+        <div class="relative aspect-3/2 lg:order-last lg:aspect-auto">
+          <img
+            [ngSrc]="slide.imageUrl"
+            alt=""
+            fill
+            [priority]="priority() && $first"
+            sizes="(min-width: 1024px) 36vw, 100vw"
+            class="object-cover"
+          />
+        </div>
+        <div class="flex grow flex-col px-6 py-10 lg:p-15">
+          <h2 class="font-display text-h3 text-balance lg:max-w-128 lg:text-h2">
+            {{ slide.title }}
+          </h2>
+          <!-- Desktop: at the bottom, below the link -->
+          <p class="mt-4 mb-8 text-body-md lg:order-last lg:mt-auto lg:mb-0 lg:text-body-lg">
+            {{ slide.text }}
+          </p>
+          <a
+            appButton
+            variant="opaque"
+            [routerLink]="commands(slide.link)"
+            class="mt-auto focus-visible:outline-white lg:mt-10 lg:self-start"
+            >{{ slide.link.label }}</a
+          >
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (slides().length > 1) {
+    <div class="flex items-center justify-between px-5 pt-4 lg:px-0">
+      <div
+        role="group"
+        aria-label="選擇活動"
+        i18n-aria-label="@@carousel.choose"
+        class="flex gap-1"
+      >
+        @for (slide of slides(); track slide.id) {
+          <button
+            type="button"
+            [attr.aria-label]="slide.title"
+            [attr.aria-current]="$index === carousel.index() || null"
+            (click)="carousel.goTo($index)"
+            class="group flex size-6 items-center justify-center focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span
+              class="size-2.5 rounded-full border border-muted group-hover:bg-muted group-aria-current:border-primary-dark group-aria-current:bg-primary-dark"
+            ></span>
+          </button>
+        }
+      </div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          aria-label="上一張"
+          i18n-aria-label="@@carousel.previous"
+          (click)="carousel.step(-1, slides().length)"
+          class="flex size-11 items-center justify-center text-primary-dark hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <app-chevron-down-icon class="rotate-90" />
+        </button>
+        <button
+          type="button"
+          aria-label="下一張"
+          i18n-aria-label="@@carousel.next"
+          (click)="carousel.step(1, slides().length)"
+          class="flex size-11 items-center justify-center text-primary-dark hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <app-chevron-down-icon class="-rotate-90" />
+        </button>
+      </div>
+    </div>
+    <!-- Announces the slide a button has brought up; nothing is read while the page loads -->
+    <p class="sr-only" role="status" i18n="@@carousel.position">
+      第 {{ carousel.index() + 1 }} 張，共 {{ slides().length }} 張：{{
+        slides()[carousel.index()].title
+      }}
+    </p>
+  }
+</section>

@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { HomeStore } from '../../stores/home.store';
+import { HomeCarousel } from './home-carousel';
 import { HomeSkeleton } from './home-skeleton';
 import { ProductRow } from './product-row';
 
 /** Which sections there are, and in which order, is up to the API (ADR 0022). */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HomeSkeleton, LoadError, ProductRow],
+  imports: [HomeCarousel, HomeSkeleton, LoadError, ProductRow],
   selector: 'app-home-page',
   template: `
     <main class="bg-white">
@@ -20,8 +21,15 @@ import { ProductRow } from './product-row';
           @for (section of home.sections(); track section.id) {
             <!-- A type this version does not know yet is left out -->
             @switch (section.type) {
+              @case ('carousel') {
+                <app-home-carousel [slides]="section.slides" [priority]="$first" />
+              }
               @case ('product-row') {
-                <app-product-row [title]="section.title" [products]="section.products" />
+                <app-product-row
+                  [title]="section.title"
+                  [products]="section.products"
+                  [priority]="$first"
+                />
               }
             }
           }
