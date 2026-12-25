@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import type { Page, Product, ProductListParams } from '@shoply/shared-types';
 
@@ -14,6 +14,13 @@ export class ProductsApi {
 
   getProduct(id: string): Observable<Product> {
     return this.http.get<Product>(`${API_BASE}/products/${encodeURIComponent(id)}`);
+  }
+
+  /** These products, in this order; those that are no longer in the shop are left out. */
+  getProductsByIds(ids: readonly string[]): Observable<Product[]> {
+    return this.http
+      .get<Page<Product>>(`${API_BASE}/products`, { params: { ids: ids.join(',') } })
+      .pipe(map(({ items }) => items));
   }
 
   getProducts(params: ProductListParams = {}): Observable<Page<Product>> {

@@ -39,6 +39,18 @@ describe('ProductsService', () => {
     expect(model.findById).toHaveBeenCalledWith('p999');
   });
 
+  describe('findInOrder', () => {
+    it('returns the products in the order of the IDs, without those that do not exist', async () => {
+      const found = [{ _id: 'p001' }, { _id: 'p003' }];
+      model.find.mockReturnValue({ lean: () => ({ exec: () => Promise.resolve(found) }) });
+
+      const products = await service.findInOrder(['p003', 'p999', 'p001']);
+
+      expect(model.find).toHaveBeenCalledWith({ _id: { $in: ['p003', 'p999', 'p001'] } });
+      expect(products).toEqual([{ _id: 'p003' }, { _id: 'p001' }]);
+    });
+  });
+
   describe('findTop', () => {
     /** A Mongoose query whose steps all return the query itself. */
     const query = {

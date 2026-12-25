@@ -35,6 +35,15 @@ describe('ProductsApi', () => {
     expect(received).toEqual(EMPTY_PAGE);
   });
 
+  it('looks up products by their IDs', () => {
+    const received = vi.fn();
+    api.getProductsByIds(['p003', 'p001']).subscribe(received);
+
+    httpTesting.expectOne('/api/products?ids=p003,p001').flush(EMPTY_PAGE);
+
+    expect(received).toHaveBeenCalledWith([]);
+  });
+
   it('leaves out parameters without a value, instead of sending "undefined"', () => {
     api.getProducts({ q: undefined, page: 1 }).subscribe();
 

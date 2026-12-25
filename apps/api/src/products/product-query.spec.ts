@@ -2,7 +2,12 @@ import { BadRequestException } from '@nestjs/common';
 
 import { MAX_QUERY_LENGTH, SORT_OPTIONS } from '@shoply/shared-types';
 
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, parseProductQuery } from './product-query.js';
+import {
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+  parseProductIds,
+  parseProductQuery,
+} from './product-query.js';
 
 describe('parseProductQuery', () => {
   it('uses the defaults when no parameter is given', () => {
@@ -98,5 +103,31 @@ describe('parseProductQuery', () => {
 
   it('says which parameter is wrong', () => {
     expect(() => parseProductQuery({ pageSize: '61' })).toThrow(/"pageSize" must be/);
+  });
+});
+
+describe('parseProductIds', () => {
+  it('is null for an ordinary list', () => {
+    expect(parseProductIds({ q: '耳機', page: '2' })).toBeNull();
+    expect(parseProductIds({ ids: '' })).toBeNull();
+  });
+
+  it('keeps the order, without empty and repeated IDs', () => {
+    expect(parseProductIds({ ids: 'p003, p001,,p003', locale: 'en' })).toEqual(['p003', 'p001']);
+  });
+
+  it('takes 50 IDs, but not 51', () => {
+    const ids = Array.from({ length: 51 }, (_, index) => `p${index}`);
+
+    expect(parseProductIds({ ids: ids.slice(1).join() })).toHaveLength(50);
+    expect(() => parseProductIds({ ids: ids.join() })).toThrow(BadRequestException);
+  });
+
+  it.each([{ ids: ',' }, { ids: ['p001', 'p002'] }, { ids: { $ne: '' } }])('rejects %j', (raw) => {
+    expect(() => parseProductIds(raw)).toThrow(BadRequestException);
+  });
+
+  it.each(['q', 'categoryId', 'sort', 'page', 'pageSize'])('cannot be combined with %s', (name) => {
+    expect(() => parseProductIds({ ids: 'p001', [name]: '1' })).toThrow(`with "${name}"`);
   });
 });

@@ -30,3 +30,4 @@
 | [4.5-4](4.5-4-carousel.md)        | 輪播：原生捲動與 scroll snap、兩個來源的狀態、`inert`      |
 | [4.5-5](4.5-5-promo.md)           | 促銷區塊：新增一種區塊需要改哪些地方                       |
 | [4.5-6](4.5-6-recommendations.md) | 推薦商品牆：`IntersectionObserver`、`exhaustMap`、回到原位 |
+| [4.5-7](4.5-7-recently-viewed.md) | 最近瀏覽：`localStorage`、`$in` 的順序、scroll anchoring   |

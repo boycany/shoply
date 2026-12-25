@@ -27,7 +27,7 @@ const leanProduct: LeanProduct = {
 
 describe('ProductsController', () => {
   let controller: ProductsController;
-  const service = { findById: vi.fn(), findPage: vi.fn() };
+  const service = { findById: vi.fn(), findInOrder: vi.fn(), findPage: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -48,6 +48,21 @@ describe('ProductsController', () => {
     expect(product.id).toBe('p001');
     expect(product).not.toHaveProperty('_id');
     expect(product.createdAt).toBe('2026-11-20T10:00:00.000Z');
+  });
+
+  it('looks products up by ID instead of listing them', async () => {
+    service.findInOrder.mockResolvedValue([leanProduct]);
+
+    const page = await controller.findPage({ ids: 'p001,p999' }, 'en');
+
+    expect(service.findInOrder).toHaveBeenCalledWith(['p001', 'p999']);
+    expect(service.findPage).not.toHaveBeenCalled();
+    expect(page).toEqual({
+      items: [expect.objectContaining({ id: 'p001' })],
+      total: 1,
+      page: 1,
+      pageSize: 50,
+    });
   });
 
   it('returns the text in the language of the request', async () => {

@@ -1,6 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { MAX_QUERY_LENGTH, SORT_OPTIONS, type SortOption } from '@shoply/shared-types';
+import {
+  MAX_PRODUCT_IDS,
+  MAX_QUERY_LENGTH,
+  SORT_OPTIONS,
+  type SortOption,
+} from '@shoply/shared-types';
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 60;
@@ -38,6 +43,31 @@ export function parseProductQuery(raw: Record<string, unknown>): ProductQuery {
       MAX_PAGE_SIZE,
     ),
   };
+}
+
+/** Everything that chooses or orders products in its own way, and so contradicts `ids`. */
+const LIST_PARAMETERS = ['q', 'categoryId', 'sort', 'page', 'pageSize'];
+
+/**
+ * The products asked for by ID: `?ids=p003,p001`. null when `ids` is not given, which makes it
+ * an ordinary list (see parseProductQuery).
+ */
+export function parseProductIds(raw: Record<string, unknown>): string[] | null {
+  const value = readString(raw, 'ids');
+  if (value === undefined) {
+    return null;
+  }
+
+  const other = LIST_PARAMETERS.find((name) => readString(raw, name) !== undefined);
+  if (other !== undefined) {
+    throw new BadRequestException(`"ids" cannot be combined with "${other}".`);
+  }
+  // A Set also drops what is there twice, and keeps the order.
+  const ids = [...new Set(value.split(',').map((id) => id.trim()))].filter((id) => id !== '');
+  if (ids.length === 0 || ids.length > MAX_PRODUCT_IDS) {
+    throw new BadRequestException(`"ids" must have from 1 to ${MAX_PRODUCT_IDS} IDs.`);
+  }
+  return ids;
 }
 
 /**

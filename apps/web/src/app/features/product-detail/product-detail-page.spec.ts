@@ -9,6 +9,7 @@ import type { Product } from '@shoply/shared-types';
 
 import { CartStore } from '../../stores/cart.store';
 import { NotificationStore } from '../../stores/notification.store';
+import { RecentlyViewedStore } from '../../stores/recently-viewed.store';
 import { ProductDetailPage } from './product-detail-page';
 import { ProductDetailStore, type ProductPageState } from './product-detail.store';
 
@@ -44,6 +45,7 @@ describe('ProductDetailPage', () => {
   let reload: ReturnType<typeof vi.fn>;
   let addItem: ReturnType<typeof vi.fn>;
   let isPending: WritableSignal<boolean>;
+  let addViewed: ReturnType<typeof vi.fn>;
 
   /** Renders the page with a fake store; loading and selection are tested in the store. */
   function render(current: Product | undefined, pageState: ProductPageState = 'ready'): void {
@@ -54,6 +56,7 @@ describe('ProductDetailPage', () => {
     reload = vi.fn();
     addItem = vi.fn().mockResolvedValue(undefined);
     isPending = signal(false);
+    addViewed = vi.fn();
     TestBed.overrideComponent(ProductDetailPage, {
       set: {
         providers: [
@@ -97,6 +100,7 @@ describe('ProductDetailPage', () => {
       // The fake image URLs below have no preconnect tag in tests; skip NgOptimizedImage's check.
       providers: [
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://example.com'] },
+        { provide: RecentlyViewedStore, useValue: { add: addViewed } },
         { provide: CartStore, useValue: { addItem, isPending: () => isPending() } },
         // For the "回首頁" link on the not found message.
         provideRouter([]),
@@ -264,6 +268,18 @@ describe('ProductDetailPage', () => {
       expect(button().disabled).toBe(true);
       expect(button().textContent?.trim()).toBe('已售完');
     });
+  });
+
+  it('remembers a product that was shown', () => {
+    render(product());
+
+    expect(addViewed).toHaveBeenCalledExactlyOnceWith('p001');
+  });
+
+  it('does not remember a product that was not found', () => {
+    render(undefined, 'notFound');
+
+    expect(addViewed).not.toHaveBeenCalled();
   });
 
   it('sets the browser tab title', () => {

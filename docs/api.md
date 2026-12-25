@@ -89,7 +89,7 @@ interface ErrorResponse {
 | `q`          | 關鍵字搜尋，最多 100 字。比對名稱、品牌、分類名稱與說明；以空白分開的每個詞都要符合。見 [ADR 0019](decisions/0019-product-search-and-relevance.md) |
 | `categoryId` | 分類篩選，包含該分類所有層級的子分類商品                                                                                                           |
 | `locale`     | 回傳的語言（見[語言](#語言)）                                                                                                                      |
-| `ids`        | 以逗號分隔的商品 ID，最多 50 個。依傳入順序回傳，略過不存在的 ID                                                                                   |
+| `ids`        | 以逗號分隔的商品 ID，最多 50 個。依傳入順序回傳，略過不存在的 ID。不能與 `locale` 以外的參數一起使用，否則回 400                                   |
 | `sort`       | `relevance`（預設；沒有關鍵字時依銷量）、`price-asc`、`price-desc`、`newest`                                                                       |
 | `page`       | 頁碼，預設 1                                                                                                                                       |
 | `pageSize`   | 每頁筆數，預設 20，最多 60                                                                                                                         |
@@ -106,8 +106,6 @@ interface ErrorResponse {
 - 頁碼超過最後一頁時不是錯誤，回傳空的 `items`。
 - `categoryId` 不存在時不是錯誤，回傳空的 `items`，`total` 為 0。
 - 錯誤回應的格式在階段 5 統一（`code: VALIDATION_FAILED`）；在那之前是 NestJS 預設的 400 格式。
-
-`ids` 與其他篩選條件同時使用時的行為待定。
 
 ## 分類
 

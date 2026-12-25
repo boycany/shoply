@@ -6,12 +6,21 @@ import { HomeCarousel } from './home-carousel';
 import { HomePromo } from './home-promo';
 import { HomeSkeleton } from './home-skeleton';
 import { ProductRow } from './product-row';
+import { RecentlyViewed } from './recently-viewed';
 import { Recommendations } from './recommendations';
 
 /** Which sections there are, and in which order, is up to the API (ADR 0022). */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HomeCarousel, HomePromo, HomeSkeleton, LoadError, ProductRow, Recommendations],
+  imports: [
+    HomeCarousel,
+    HomePromo,
+    HomeSkeleton,
+    LoadError,
+    ProductRow,
+    RecentlyViewed,
+    Recommendations,
+  ],
   selector: 'app-home-page',
   template: `
     <main class="bg-white">
@@ -35,6 +44,9 @@ import { Recommendations } from './recommendations';
                   [products]="section.products"
                   [priority]="$first"
                 />
+              }
+              @case ('recently-viewed') {
+                <app-recently-viewed [title]="section.title" />
               }
               @case ('recommendations') {
                 <app-recommendations [title]="section.title" [exclude]="rowProductIds()" />

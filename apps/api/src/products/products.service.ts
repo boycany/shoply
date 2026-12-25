@@ -40,6 +40,13 @@ export class ProductsService {
       .exec();
   }
 
+  /** The products with these IDs, in this order; IDs that do not exist are left out. */
+  async findInOrder(ids: string[]): Promise<LeanProduct[]> {
+    // MongoDB answers $in in whatever order it finds the documents.
+    const products = new Map((await this.findByIds(ids)).map((product) => [product._id, product]));
+    return ids.flatMap((id) => products.get(id) ?? []);
+  }
+
   /** The first products of a list, for a row on the home page. Without a count, unlike findPage. */
   async findTop({ sort, categoryId, limit }: TopProductsQuery): Promise<LeanProduct[]> {
     const categoryIds =

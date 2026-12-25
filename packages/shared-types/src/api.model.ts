@@ -42,6 +42,9 @@ export type SortOption = (typeof SORT_OPTIONS)[number];
 /** The longest keyword `GET /products?q=` accepts; a longer one is answered with a 400. */
 export const MAX_QUERY_LENGTH = 100;
 
+/** The most products `GET /products?ids=` looks up at once. */
+export const MAX_PRODUCT_IDS = 50;
+
 /** The query of `GET /products`. Anything left out uses the API's default. */
 export interface ProductListParams {
   /** At most MAX_QUERY_LENGTH characters. */
