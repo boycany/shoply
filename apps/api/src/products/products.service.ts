@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FlattenMaps, Model, PipelineStage } from 'mongoose';
 
-import type { Page } from '@shoply/shared-types';
+import type { Page, SortOption } from '@shoply/shared-types';
 
 import { CategoriesService } from '../categories/categories.service.js';
 import { buildProductFilter } from './product-filter.js';
@@ -12,6 +12,13 @@ import { buildProductSort } from './product-sort.js';
 import { ProductEntity } from './schemas/product.schema.js';
 
 export type LeanProduct = FlattenMaps<ProductEntity>;
+
+export interface TopProductsQuery {
+  sort: SortOption;
+  /** null for the whole shop. */
+  categoryId: string | null;
+  limit: number;
+}
 
 @Injectable()
 export class ProductsService {
@@ -29,6 +36,20 @@ export class ProductsService {
   findByIds(ids: string[]): Promise<LeanProduct[]> {
     return this.productModel
       .find({ _id: { $in: ids } })
+      .lean<LeanProduct[]>()
+      .exec();
+  }
+
+  /** The first products of a list, for a row on the home page. Without a count, unlike findPage. */
+  async findTop({ sort, categoryId, limit }: TopProductsQuery): Promise<LeanProduct[]> {
+    const categoryIds =
+      categoryId === null
+        ? null
+        : await this.categoriesService.findSelfAndDescendantIds(categoryId);
+    return this.productModel
+      .find(buildProductFilter({ categoryIds, terms: [] }))
+      .sort(buildProductSort(sort))
+      .limit(limit)
       .lean<LeanProduct[]>()
       .exec();
   }

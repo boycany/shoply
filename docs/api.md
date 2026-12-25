@@ -38,7 +38,7 @@ interface Page<T> {
 }
 ```
 
-推薦商品牆以 offset 分頁，回傳 `{ items, total }`。
+推薦商品牆也使用 `GET /products` 的分頁（見 [ADR 0022](decisions/0022-home-page.md)），不另外設計 API。
 
 ### 錯誤回應格式
 
@@ -108,17 +108,6 @@ interface ErrorResponse {
 - 錯誤回應的格式在階段 5 統一（`code: VALIDATION_FAILED`）；在那之前是 NestJS 預設的 400 格式。
 
 `ids` 與其他篩選條件同時使用時的行為待定。
-
-### `GET /products/recommendations`
-
-首頁推薦商品牆。
-
-| 參數     | 說明     |
-| -------- | -------- |
-| `offset` | 起始位置 |
-| `limit`  | 筆數     |
-
-- 回傳：`{ items: Product[]; total: number }`
 
 ## 分類
 
@@ -197,9 +186,23 @@ interface ErrorResponse {
 
 ### `GET /home`
 
-取得首頁區塊設定。
+取得首頁的區塊，依顯示的順序。詳見 [ADR 0022](decisions/0022-home-page.md)。
 
-- 回傳：首頁區塊陣列。前端會有 getHomeLayout 的 method，詳細內容待定。
+- 參數：`locale`（見[語言](#語言)）
+- 回傳：`HomeSection[]`，依 `type` 有不同的欄位（型別在 `packages/shared-types/src/home.model.ts`）
+
+| `type`            | 欄位                                            |
+| ----------------- | ----------------------------------------------- |
+| `carousel`        | `slides`：`title`、`text`、`imageUrl`、`link`   |
+| `product-row`     | `title`、`products`（`Product[]`，不會是空的）  |
+| `promo`           | `title`、`text`、`imageUrl`、`link`             |
+| `recently-viewed` | `title`；商品由前端以 `GET /products?ids=` 取得 |
+| `recommendations` | `title`；商品由前端以 `GET /products` 取得      |
+
+`link` 是 `{ label, target, targetId }`，`target` 為 `category` 或 `product`。網址由前端決定。
+
+- 沒有商品的 `product-row` 不會出現在回應中。
+- 資料庫沒有首頁的資料時回 500，log 會提示執行 `npm run seed`。
 
 ### `POST /logs`
 

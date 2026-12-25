@@ -9,7 +9,12 @@ import { ProductEntity } from './schemas/product.schema.js';
 
 describe('ProductsService', () => {
   let service: ProductsService;
-  const model = { findById: vi.fn(), aggregate: vi.fn(), countDocuments: vi.fn() };
+  const model = {
+    find: vi.fn(),
+    findById: vi.fn(),
+    aggregate: vi.fn(),
+    countDocuments: vi.fn(),
+  };
   const categories = { findAll: vi.fn(), findSelfAndDescendantIds: vi.fn() };
 
   beforeEach(async () => {
@@ -32,6 +37,42 @@ describe('ProductsService', () => {
 
     await expect(service.findById('p999')).resolves.toBeNull();
     expect(model.findById).toHaveBeenCalledWith('p999');
+  });
+
+  describe('findTop', () => {
+    /** A Mongoose query whose steps all return the query itself. */
+    const query = {
+      sort: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockReturnThis(),
+      exec: vi.fn(),
+    };
+
+    beforeEach(() => {
+      query.sort.mockReturnThis();
+      query.limit.mockReturnThis();
+      query.lean.mockReturnThis();
+      query.exec.mockResolvedValue([{ _id: 'p001' }]);
+      model.find.mockReturnValue(query);
+    });
+
+    it('returns the first products of the whole shop, without counting them', async () => {
+      const products = await service.findTop({ sort: 'newest', categoryId: null, limit: 4 });
+
+      expect(products).toEqual([{ _id: 'p001' }]);
+      expect(model.find).toHaveBeenCalledWith({});
+      expect(query.sort).toHaveBeenCalledWith({ createdAt: -1, _id: 1 });
+      expect(query.limit).toHaveBeenCalledWith(4);
+      expect(model.countDocuments).not.toHaveBeenCalled();
+    });
+
+    it('includes the subcategories of a category', async () => {
+      categories.findSelfAndDescendantIds.mockResolvedValue(['c-av', 'c-earphone']);
+
+      await service.findTop({ sort: 'relevance', categoryId: 'c-av', limit: 4 });
+
+      expect(model.find).toHaveBeenCalledWith({ categoryId: { $in: ['c-av', 'c-earphone'] } });
+    });
   });
 
   describe('findPage', () => {
