@@ -105,6 +105,7 @@ src/app/
   stores/        App-wide stores: data shared by several pages
   shared/ui/     Reusable presentational components (e.g. icons)
   shared/pipes/  Pipes used by several features (e.g. price)
+  shared/directives/  Attribute directives used by several features (e.g. near-viewport)
 ```
 
 Dependencies point one way: components → stores → data-access. `data-access` never
