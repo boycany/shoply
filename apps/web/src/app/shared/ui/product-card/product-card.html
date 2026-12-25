@@ -19,14 +19,23 @@
   }
 </div>
 
-<h2 class="mt-4 font-display text-h5 text-primary-dark lg:mt-6 lg:text-h4">
+@if (headingLevel() === 2) {
+  <h2 class="mt-4 font-display text-h5 text-primary-dark lg:mt-6 lg:text-h4">
+    <ng-container [ngTemplateOutlet]="nameLink" />
+  </h2>
+} @else {
+  <h3 class="mt-4 font-display text-h5 text-primary-dark lg:mt-6 lg:text-h4">
+    <ng-container [ngTemplateOutlet]="nameLink" />
+  </h3>
+}
+<ng-template #nameLink>
   <!-- The ::after covers the whole card, so a click anywhere on it follows the link -->
   <a
     [routerLink]="['/products', item.id]"
     class="line-clamp-2 text-balance outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-primary"
     >{{ item.name }}</a
   >
-</h2>
+</ng-template>
 
 <p
   class="mt-2 flex flex-wrap items-baseline gap-x-2 text-body-md text-primary-dark lg:text-body-lg"

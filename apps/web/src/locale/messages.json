@@ -53,6 +53,8 @@
     "cart.removed": "已從購物車移除",
     "cart.checkoutDemo": "此系統為 DEMO 版，功能尚未開放",
     "cart.loading": "購物車載入中…",
+    "home.heading": "Shoply 首頁",
+    "home.loading": "首頁載入中…",
     "option.color": "顏色",
     "option.capacity": "容量",
     "option.size": "尺寸",

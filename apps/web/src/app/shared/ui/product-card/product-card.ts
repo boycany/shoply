@@ -1,4 +1,4 @@
-import { DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { DecimalPipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -19,7 +19,15 @@ import { StarIcon } from '../icons/star-icon';
     class:
       'relative block motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.027]',
   },
-  imports: [Badge, DecimalPipe, NgOptimizedImage, PricePipe, RouterLink, StarIcon],
+  imports: [
+    Badge,
+    DecimalPipe,
+    NgOptimizedImage,
+    NgTemplateOutlet,
+    PricePipe,
+    RouterLink,
+    StarIcon,
+  ],
   selector: 'app-product-card',
   templateUrl: './product-card.html',
 })
@@ -27,6 +35,8 @@ export class ProductCard {
   readonly product = input.required<Product>();
   /** Loads the image right away; for cards that are visible as soon as the page opens. */
   readonly priority = input(false);
+  /** 3 when the list has a heading of its own below the <h1>. */
+  readonly headingLevel = input<2 | 3>(2);
 
   /** The product price is always the lowest one, so "起" is right whenever a variant costs more. */
   protected readonly hasHigherPrices = computed(() => {

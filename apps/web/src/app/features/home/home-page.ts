@@ -1,36 +1,41 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-/**
- * Placeholder until the real home page is built. The links are written out by hand, for manual
- * testing.
- */
-const SAMPLE_PRODUCTS = [
-  { id: 'p001', name: 'Nova X5' },
-  { id: 'p002', name: 'Nova Tab 11' },
-  { id: 'p003', name: 'AirBeat' },
-  { id: 'p004', name: 'BoomCube' },
-] as const;
+import { LoadError } from '../../shared/ui/load-error/load-error';
+import { HomeStore } from '../../stores/home.store';
+import { HomeSkeleton } from './home-skeleton';
+import { ProductRow } from './product-row';
 
+/** Which sections there are, and in which order, is up to the API (ADR 0022). */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [HomeSkeleton, LoadError, ProductRow],
   selector: 'app-home-page',
   template: `
-    <main class="px-7 py-12 lg:px-20">
-      <h1 class="font-display text-h2 text-primary-dark" i18n="@@common.home">首頁</h1>
-      <ul class="mt-6 space-y-2">
-        @for (product of products; track product.id) {
-          <li>
-            <a [routerLink]="['/products', product.id]" class="text-body-md text-primary underline">
-              {{ product.name }}
-            </a>
-          </li>
+    <main class="bg-white">
+      <!-- The design starts with a picture; this heading gives the page its name for screen readers -->
+      <h1 class="sr-only" i18n="@@home.heading">Shoply 首頁</h1>
+
+      @switch (home.homeState()) {
+        @case ('ready') {
+          @for (section of home.sections(); track section.id) {
+            <!-- A type this version does not know yet is left out -->
+            @switch (section.type) {
+              @case ('product-row') {
+                <app-product-row [title]="section.title" [products]="section.products" />
+              }
+            }
+          }
         }
-      </ul>
+        @case ('loading') {
+          <app-home-skeleton />
+        }
+        @case ('error') {
+          <app-load-error [headingLevel]="2" (retry)="home.reload()" />
+        }
+      }
     </main>
   `,
 })
 export class HomePage {
-  protected readonly products = SAMPLE_PRODUCTS;
+  protected readonly home = inject(HomeStore);
 }

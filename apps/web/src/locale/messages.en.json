@@ -53,6 +53,8 @@
     "cart.removed": "Removed from cart",
     "cart.checkoutDemo": "This is a demo. Checkout is not available yet.",
     "cart.loading": "Loading your cart…",
+    "home.heading": "Shoply home page",
+    "home.loading": "Loading the home page…",
     "option.color": "Color",
     "option.capacity": "Capacity",
     "option.size": "Size",
