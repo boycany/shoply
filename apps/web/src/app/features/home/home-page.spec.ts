@@ -1,12 +1,15 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import type { HomeSection, Product } from '@shoply/shared-types';
 
 import { HomeStore, type HomeState } from '../../stores/home.store';
+import { RecommendationsStore } from '../../stores/recommendations.store';
 import { HomePage } from './home-page';
+import { Recommendations } from './recommendations';
 
 function product(id: string): Product {
   return {
@@ -43,6 +46,17 @@ describe('HomePage', () => {
           provide: HomeStore,
           useValue: { homeState: signal(homeState), sections: signal(sections), reload },
         },
+        {
+          provide: RecommendationsStore,
+          useValue: {
+            products: signal([]),
+            hasMore: signal(false),
+            isLoading: signal(false),
+            hasError: signal(false),
+            loadsByItself: signal(false),
+            waitsForUser: signal(false),
+          },
+        },
         provideRouter([]),
       ],
     });
@@ -61,6 +75,17 @@ describe('HomePage', () => {
     const titles = [...host.querySelectorAll('h2')].map((heading) => heading.textContent);
     expect(titles).toEqual(['標題 b', '標題 a']);
     expect(host.querySelector('h3')?.textContent?.trim()).toBe('商品 b');
+  });
+
+  it('gives the product wall the products that are shown already', () => {
+    render('ready', [
+      row('a'),
+      { id: 'wall', type: 'recommendations', title: '為你推薦' },
+      row('b'),
+    ]);
+
+    const wall = fixture.debugElement.query(By.directive(Recommendations));
+    expect((wall.componentInstance as Recommendations).exclude()).toEqual(new Set(['a', 'b']));
   });
 
   it('leaves out a type it does not know, and shows the rest', () => {

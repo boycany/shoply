@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { HomeStore } from '../../stores/home.store';
@@ -6,11 +6,12 @@ import { HomeCarousel } from './home-carousel';
 import { HomePromo } from './home-promo';
 import { HomeSkeleton } from './home-skeleton';
 import { ProductRow } from './product-row';
+import { Recommendations } from './recommendations';
 
 /** Which sections there are, and in which order, is up to the API (ADR 0022). */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HomeCarousel, HomePromo, HomeSkeleton, LoadError, ProductRow],
+  imports: [HomeCarousel, HomePromo, HomeSkeleton, LoadError, ProductRow, Recommendations],
   selector: 'app-home-page',
   template: `
     <main class="bg-white">
@@ -35,6 +36,9 @@ import { ProductRow } from './product-row';
                   [priority]="$first"
                 />
               }
+              @case ('recommendations') {
+                <app-recommendations [title]="section.title" [exclude]="rowProductIds()" />
+              }
             }
           }
         }
@@ -50,4 +54,15 @@ import { ProductRow } from './product-row';
 })
 export class HomePage {
   protected readonly home = inject(HomeStore);
+
+  /** The product wall leaves these out; the best sellers would come right at its start. */
+  protected readonly rowProductIds = computed(
+    () =>
+      new Set(
+        this.home
+          .sections()
+          .flatMap((section) => (section.type === 'product-row' ? section.products : []))
+          .map(({ id }) => id),
+      ),
+  );
 }

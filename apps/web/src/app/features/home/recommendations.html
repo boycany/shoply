@@ -1,0 +1,71 @@
+<h2 class="font-display text-h4 text-primary-dark lg:text-h2">{{ title() }}</h2>
+
+@if (products().length > 0) {
+  <ul
+    role="list"
+    class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 lg:mt-8 lg:gap-x-5 lg:gap-y-14"
+  >
+    @for (product of products(); track product.id) {
+      <li>
+        <app-product-card [product]="product" [headingLevel]="3" />
+      </li>
+    }
+  </ul>
+}
+
+@if (store.isLoading()) {
+  <!-- The size of the cards on their way, so the page does not jump when they arrive -->
+  <div
+    aria-hidden="true"
+    class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 motion-safe:animate-pulse md:grid-cols-4 lg:mt-14 lg:gap-x-5 lg:gap-y-14"
+  >
+    @for (card of skeletonCards; track card) {
+      <div>
+        <div class="aspect-305/375 bg-surface"></div>
+        <div class="mt-4 h-11.25 w-4/5 bg-surface lg:mt-6 lg:h-7"></div>
+        <div class="mt-2 h-6 w-1/2 bg-surface lg:h-6.75"></div>
+      </div>
+    }
+  </div>
+}
+
+@if (store.loadsByItself()) {
+  <!-- Removed while loading and rendered anew afterwards, so it tells again if it is still near -->
+  <div (appNearViewport)="store.loadMore()"></div>
+}
+
+<!-- Always there, so that what appears inside is announced -->
+<p role="status" class="sr-only">
+  @if (products().length > 0) {
+    <ng-container i18n="@@recommendations.count">{products().length, plural,
+      other {已顯示 {{ products().length }} 件推薦商品}
+    }</ng-container>
+  }
+</p>
+
+@if (store.hasError()) {
+  <p role="alert" class="mt-10 text-center text-body-md text-body" i18n="@@recommendations.error">
+    推薦商品暫時無法載入
+  </p>
+}
+
+@if (hasButton()) {
+  <div class="mt-10 text-center lg:mt-14">
+    <button
+      appButton
+      type="button"
+      variant="secondary"
+      class="w-full lg:w-auto lg:min-w-48"
+      [attr.aria-disabled]="store.isLoading() || null"
+      (click)="loadMore()"
+    >
+      @if (store.isLoading()) {
+        <ng-container i18n="@@recommendations.loading">載入中…</ng-container>
+      } @else if (store.hasError()) {
+        <ng-container i18n="@@recommendations.retry">重試</ng-container>
+      } @else {
+        <ng-container i18n="@@recommendations.more">載入更多</ng-container>
+      }
+    </button>
+  </div>
+}
