@@ -27,8 +27,9 @@ MongoDB 與關聯式資料庫的思考方式不同：**先想頁面怎麼讀取�
 | `products`   | 商品，規格嵌入其中   |
 | `categories` | 分類                 |
 | `carts`      | 購物車，品項嵌入其中 |
+| `pages`      | 首頁，區塊嵌入其中   |
 
-首頁區塊設定與前端紀錄的儲存方式待定。
+前端紀錄的儲存方式待定。
 
 ## 需要翻譯的文字
 
@@ -146,6 +147,50 @@ interface CartItem {
 | 價格變動       | 以目前價格顯示與計算，並提示價格已變動         |
 | 庫存不足、售完 | 品項標示為無法購買，不計入件數與小計           |
 | 商品下架或刪除 | 品項顯示「此商品已下架」，不影響購物車其他內容 |
+
+## HomePage
+
+```ts
+interface HomePage {
+  _id: 'home'; // 整個 collection 只有這一筆
+  sections: HomeSection[]; // 嵌入，依顯示的順序
+}
+
+type HomeSection = { _id: string } & (
+  | { type: 'carousel'; slides: Slide[] }
+  | {
+      type: 'product-row';
+      title: LocalizedText;
+      sort: SortOption;
+      categoryId: string | null;
+      limit: number;
+    }
+  | { type: 'promo'; title: LocalizedText; text: LocalizedText; imageUrl: string; link: HomeLink }
+  | { type: 'recently-viewed'; title: LocalizedText }
+  | { type: 'recommendations'; title: LocalizedText }
+);
+
+interface Slide {
+  _id: string;
+  title: LocalizedText;
+  text: LocalizedText;
+  imageUrl: string;
+  link: HomeLink;
+}
+
+interface HomeLink {
+  label: LocalizedText;
+  target: 'category' | 'product';
+  targetId: string; // 分類或商品的 ID，不是網址
+}
+```
+
+- **所有區塊嵌入同一筆文件**：總是一起讀取，數量有限，調整順序時只需要寫入一次。
+- **每種區塊的欄位不同**，以 Mongoose 的 discriminator 處理：`type` 決定用哪一個 schema 檢查其他欄位。
+- **商品列不儲存商品 ID，而是儲存條件**（排序、分類、數量），內容會跟著銷量與新品自動更新。
+- **連結儲存目標，不儲存網址**：分類頁的網址是前端的事，之後改網址時不必修改資料。
+
+seed 會檢查連結的分類與商品存在、文字都有翻譯。詳見 [ADR 0022](decisions/0022-home-page.md)。
 
 ## 資料庫欄位與 API 欄位
 
