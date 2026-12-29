@@ -15,7 +15,10 @@ import { ProductsService } from '../products/products.service.js';
 import { toCart } from './cart.mapper.js';
 import { CartEntity, type CartItemEntity } from './schemas/cart.schema.js';
 
-/** How often adding an item starts again when another request changed the cart in between. */
+/**
+ * How many times adding an item is tried in all. Once is nearly always enough; but when another
+ * request changes the cart between reading and updating it, it starts again.
+ */
 const MAX_ATTEMPTS = 3;
 
 /** A changed cart, and the ID for the visitor's cookie: a new one when the cart is new. */
