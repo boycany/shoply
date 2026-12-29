@@ -12,25 +12,42 @@
 
 ## 複習：從按下按鈕到 header 的數字改變
 
+紫色是前端，綠色是後端，灰色是失敗的情況。
+
+```mermaid
+flowchart TD
+  press["按下「加入購物車」<br/>sku 放進 pendingSkus"]
+  product["確認商品和規格存在<br/>取得目前的價格與庫存"]
+  read["讀取訪客的購物車<br/>httpOnly cookie 的 cartId"]
+  stock{"已有的 + 這次的<br/>超過庫存？"}
+  create["還沒有購物車<br/>建立，並放入這個品項"]
+  increase["已有這個品項<br/>$inc 增加數量"]
+  append["沒有這個品項<br/>$push 新增一行"]
+  answer["回傳完整的購物車<br/>同時設定 cartId cookie"]
+  store["更新 CartStore<br/>set() 換掉整個購物車"]
+  header["header 件數自動更新<br/>讀取 totalQuantity"]
+  gone["404 已下架<br/>顯示錯誤通知"]
+  short["409 庫存不足<br/>顯示錯誤通知"]
+
+  press -->|"POST /api/cart/items"| product
+  product --> read
+  product -.->|找不到| gone
+  read --> stock
+  stock -.->|超過| short
+  stock --> create & increase & append
+  create & increase & append --> answer
+  increase & append -.->|得到 null| read
+  answer --> store --> header
+
+  classDef web fill:#eeedfe,stroke:#534ab7,color:#26215c
+  classDef api fill:#e1f5ee,stroke:#0f6e56,color:#04342c
+  classDef fail fill:#efefef,stroke:#5e5e5e,color:#2c2c2c
+  class press,store,header web
+  class product,read,stock,create,increase,append,answer api
+  class gone,short fail
 ```
-前端  1. addToCart()：CartStore 把 sku 放進 pendingSkus，按鈕顯示「加入中…」
-      2. POST /api/cart/items，瀏覽器自動帶上 cartId cookie
-            │
-後端        ▼
-      3. 檢查請求的格式
-      4. 找到商品與規格，取得目前的價格與庫存
-      5. 讀取購物車，確認「購物車已有的 + 這次的」不超過庫存
-      6. 三選一，條件和更新寫在同一個指令裡：
-           沒有購物車     → 建立一個，直接放入這個品項
-           已有這個品項   → $inc 增加數量
-           沒有這個品項   → $push 新增一行
-         得到 null 代表購物車剛被別人改過，從 5 重來，最多 3 次
-      7. 組合目前的價格與庫存，回傳完整的購物車，並設定 cookie
-            │
-前端        ▼
-      8. _cartResource.set(cart)，並從 pendingSkus 拿掉一筆
-      9. 件數是從購物車算出來的 signal，header 自動更新，並顯示通知
-```
+
+**為什麼得到 `null` 要重新讀取？** 後端根據讀到的購物車，決定用 `$inc` 還是 `$push`。得到 `null` 代表購物車在讀取之後被別的請求改過，剛才的決定可能已經不對，所以重新讀取，用最新的狀態再判斷一次，最多 3 次。結果可能是換一種更新就成功，也可能發現庫存已經不夠，回傳 409。詳細的例子見 [4-4](4-4-add-item.md)。
 
 ## 一個觀念：在資料「改變之後」測試
 
@@ -72,7 +89,13 @@
 <details>
 <summary>1. 用自己的話說明：從按下「加入購物車」，到 header 的數字改變，中間發生了什麼？</summary>
 
-見上面的流程圖。最容易漏掉的是第 4、5 步（檢查庫存）和第 9 步（件數是 `computed`，不需要通知 header）。
+前端先把 sku 加入 `CartStore` 的 `pendingSkus`，按鈕顯示「加入中…」，再送出 `POST /api/cart/items`。
+
+後端先確認商品和規格存在，取得目前的價格和庫存。接著用 httpOnly cookie 裡的 `cartId` 讀取訪客的購物車，檢查「購物車已有的 + 這次的」有沒有超過庫存。
+
+沒有超過的話，分成三種情況：還沒有購物車，就建立一個並放入這個品項；已經有這個品項，就增加數量；沒有這個品項，就新增一行。後兩種更新帶有條件，如果購物車在讀取之後被別的請求改過，就重新讀取再試，最多 3 次。
+
+最後後端回傳完整的購物車，並把 `cartId` 設定在 cookie。前端用 `set()` 更新 `_cartResource`，並把 sku 從 `pendingSkus` 移除。讀取它的 `computed` 自動更新，header 的數字就改變了。
 
 </details>
 
