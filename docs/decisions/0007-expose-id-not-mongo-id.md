@@ -5,7 +5,7 @@
 
 ## 背景
 
-MongoDB 文件的主鍵欄位名稱是 `_id`，而前端（包含 mocking-momoshop）慣用 `id`。
+MongoDB 文件的主鍵欄位名稱是 `_id`，而前端慣用 `id`。
 
 ## 決定
 

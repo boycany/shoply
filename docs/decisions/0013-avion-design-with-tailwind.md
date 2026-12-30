@@ -58,5 +58,5 @@ Avion 沒有 404、錯誤或載入中的設計，以下依 Avion 的風格自行
 ## 替代方案
 
 - **以 MegaMart 為主**：商品類型較接近，但只有一個頁面，其餘頁面、手機版與元件都要自行設計，工作量偏向設計而非本專案的學習重點。
-- **Angular Material**：開發者熟悉，但它的 Material Design 風格與 Avion 差異很大，需要大量覆寫樣式。mocking-momoshop 使用的是 Angular Material。
+- **Angular Material**：開發者熟悉，但它的 Material Design 風格與 Avion 差異很大，需要大量覆寫樣式。
 - **SCSS 加上 CSS 變數**：class 名稱有語意、模板易讀，開發者也有相關經驗；但響應式版面需要自行撰寫 media query，也較依賴自律來維持設計一致性。

@@ -31,8 +31,6 @@ The human in this repo is referred to as "the developer".
   4. When done, report what changed and the verification results.
 - **The developer commits by default.** Commit only when the developer asks you to,
   and never push.
-- The developer's earlier project `mocking-momoshop` may be used as a frontend
-  reference. Treat it as read-only.
 
 ## Commands
 

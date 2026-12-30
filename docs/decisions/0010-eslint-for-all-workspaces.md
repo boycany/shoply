@@ -30,7 +30,7 @@
 
 - **一套工具、一份設定**：規則集中在根目錄，不需要分別維護。
 - **angular-eslint 能檢查 Angular 模板**，例如 selector 前綴與無障礙規則；這是 oxlint 做不到的。
-- **以工具強制邊界**：`no-restricted-imports` 讓 `AGENTS.md` 中的邊界規則不只是文字約定。開發者在 mocking-momoshop 中已用 ESLint 強制資料夾的依賴方向，可以沿用經驗。
+- **以工具強制邊界**：`no-restricted-imports` 讓 `AGENTS.md` 中的邊界規則不只是文字約定。
 - **commit 前自動檢查**讓格式與 lint 問題在進入 repo 前就被修正或擋下；lint-staged 只檢查 staged 的檔案，速度快。
 
 ## 代價
