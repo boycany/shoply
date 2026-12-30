@@ -178,6 +178,7 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 
 - **前端放在 Vercel**：`https://….vercel.app` 是唯一的入口，寫在履歷上，之後不再改變。`/api` 由 Vercel 轉送到 Cloud Run，所以對瀏覽器來說仍然是同一個網址，cookie 的做法不用改。
 - **API 放在 Cloud Run**（台灣的機房），**資料庫用 MongoDB Atlas** 的免費方案。
+- **費用要有上限**：Cloud Run 最多只開 1 個容器，沒有人使用時縮到 0，並設定到了就自動暫停的 spend cap。Google Cloud 的試用（90 天）結束時，再決定要繼續使用，或改到不綁信用卡的 Render；用的是容器，搬家不用改程式。
 - **換成 SSR 時（階段 5.5）**，網址維持不變，只調整前端的部署方式。
 - 帳號、密碼與付款資料只由開發者設定，Agent 不處理。
 
@@ -185,7 +186,7 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 | ----- | ----------------------------------------------------------------- | ------ |
 | 4.8-1 | README：介紹、截圖、架構、技術選擇，以及[設計重點](highlights.md) | 已完成 |
 | 4.8-2 | API 的 Dockerfile 與健康檢查                                      | 已完成 |
-| 4.8-3 | 建立 MongoDB Atlas，寫入種子資料                                  | 未開始 |
+| 4.8-3 | 建立 MongoDB Atlas，寫入種子資料                                  | 已完成 |
 | 4.8-4 | 部署 API 到 Cloud Run、前端到 Vercel，設定 `/api` 的轉送          | 未開始 |
 | 4.8-5 | GitHub Actions：執行測試，合併到 `main` 後自動部署                | 未開始 |
 | 4.8-6 | 驗收：在線上走一遍購物流程，量 Lighthouse，把網址放進 README      | 未開始 |
