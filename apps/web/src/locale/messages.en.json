@@ -2,6 +2,7 @@
   "locale": "en",
   "translations": {
     "common.home": "Home",
+    "common.siteDescription": "Shop electronics, beauty and home goods at Shoply.",
     "categories.title": "Categories",
     "product.title": "Product",
     "cart.title": "Cart",

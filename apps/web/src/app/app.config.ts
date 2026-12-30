@@ -11,6 +11,7 @@ import { routes } from './app.routes';
 import { httpErrorLoggingInterceptor } from './core/http/http-error-logging.interceptor';
 import { localeInterceptor } from './core/http/locale.interceptor';
 import { ShoplyTitleStrategy } from './core/title/shoply-title-strategy';
+import { provideSiteDescription } from './core/title/site-description';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,6 +24,7 @@ export const appConfig: ApplicationConfig = {
     ),
     // useExisting, not useClass: the router and the pages must share one instance.
     { provide: TitleStrategy, useExisting: ShoplyTitleStrategy },
+    provideSiteDescription(),
     provideHttpClient(
       withInterceptors([
         localeInterceptor,

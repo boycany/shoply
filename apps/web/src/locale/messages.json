@@ -32,6 +32,7 @@
     "search.suggestion.lipstick": "唇膏",
     "search.suggestion.cookware": "鍋具",
     "notification.close": "關閉通知",
+    "common.siteDescription": "在 Shoply 選購 3C 家電、美妝保養與居家生活用品。",
     "cart.discontinued": "此商品已下架",
     "cart.priceDecreased": " 比加入時便宜 {$INTERPOLATION} ",
     "cart.priceIncreased": " 比加入時貴 {$INTERPOLATION} ",
