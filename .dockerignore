@@ -1,0 +1,14 @@
+# What `docker build` may see. Everything is left out unless it is let in here, so that a new
+# secret or a large folder never ends up in an image by accident.
+*
+!package.json
+!package-lock.json
+!apps/api
+!packages/shared-types
+
+# Not even from the folders above
+**/.env*
+**/node_modules
+**/dist
+# Goes with dist: with only this file, tsc believes everything is compiled already and writes nothing
+**/*.tsbuildinfo

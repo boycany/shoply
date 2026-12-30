@@ -6,6 +6,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { CartModule } from './cart/cart.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
+import { HealthModule } from './health/health.module.js';
 import { HomeModule } from './home/home.module.js';
 import { ProductsModule } from './products/products.module.js';
 
@@ -23,6 +24,7 @@ import { ProductsModule } from './products/products.module.js';
     }),
     CartModule,
     CategoriesModule,
+    HealthModule,
     HomeModule,
     ProductsModule,
   ],

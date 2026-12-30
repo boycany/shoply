@@ -10,5 +10,22 @@ services:
     volumes:
       - mongo-data:/data/db
 
+  # The API in its container, as it runs in production, to try the image before deploying it.
+  # Only started when asked for: docker compose --profile api up --build api
+  api:
+    profiles: ['api']
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      - mongo
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      # Cloud Run chooses the port as well; 3000 stays free for `npm run dev:api`
+      PORT: '8080'
+      # Inside a container, localhost is that container; other services are reached by their name
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/shoply?authSource=admin
+
 volumes:
   mongo-data:

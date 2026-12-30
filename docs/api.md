@@ -202,6 +202,15 @@ interface ErrorResponse {
 - 沒有商品的 `product-row` 不會出現在回應中。
 - 資料庫沒有首頁的資料時回 500，log 會提示執行 `npm run seed`。
 
+### `GET /health`
+
+回報 API 能不能正常工作，部署後的檢查與監控使用。
+
+- 回傳：`{ status: 'ok' }`（200），代表 API 正在執行，資料庫也有回應
+- 錯誤：`503`，資料庫在 2 秒內沒有回應。原因只寫在 log，不放進回應，因為可能包含資料庫的位址
+
+路徑不使用常見的 `/healthz`：Cloud Run 保留了部分以 `z` 結尾的路徑。
+
 ### `POST /logs`
 
 接收前端的錯誤與行為紀錄。

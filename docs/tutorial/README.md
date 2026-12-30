@@ -32,3 +32,9 @@
 | [4.5-6](4.5-6-recommendations.md) | 推薦商品牆：`IntersectionObserver`、`exhaustMap`、回到原位 |
 | [4.5-7](4.5-7-recently-viewed.md) | 最近瀏覽：`localStorage`、`$in` 的順序、scroll anchoring   |
 | [4.5-8](4.5-8-final-check.md)     | 最後驗證                                                   |
+
+## 階段 4.8：先上線
+
+| 步驟                         | 主題                                                        |
+| ---------------------------- | ----------------------------------------------------------- |
+| [4.8-2](4.8-2-dockerfile.md) | API 的 Dockerfile 與健康檢查：分階段打包、停止訊號（PID 1） |

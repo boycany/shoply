@@ -184,7 +184,7 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 | 步驟  | 內容                                                              | 狀態   |
 | ----- | ----------------------------------------------------------------- | ------ |
 | 4.8-1 | README：介紹、截圖、架構、技術選擇，以及[設計重點](highlights.md) | 已完成 |
-| 4.8-2 | API 的 Dockerfile 與健康檢查                                      | 未開始 |
+| 4.8-2 | API 的 Dockerfile 與健康檢查                                      | 已完成 |
 | 4.8-3 | 建立 MongoDB Atlas，寫入種子資料                                  | 未開始 |
 | 4.8-4 | 部署 API 到 Cloud Run、前端到 Vercel，設定 `/api` 的轉送          | 未開始 |
 | 4.8-5 | GitHub Actions：執行測試，合併到 `main` 後自動部署                | 未開始 |
