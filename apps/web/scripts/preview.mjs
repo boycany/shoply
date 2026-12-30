@@ -7,6 +7,7 @@ import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer, request as sendRequest } from 'node:http';
 import { dirname, extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createGzip } from 'node:zlib';
 
 const PORT = Number(process.env.PORT ?? 4300);
 
@@ -23,6 +24,9 @@ const CONTENT_TYPES = {
   '.svg': 'image/svg+xml',
 };
 
+/** Text shrinks to about a third; the favicon hardly does. */
+const COMPRESSIBLE = new Set(['.css', '.html', '.js', '.svg']);
+
 createServer((request, response) => {
   const { pathname, search } = new URL(request.url, `http://localhost:${PORT}`);
 
@@ -31,7 +35,7 @@ createServer((request, response) => {
   } else if (pathname === '/en') {
     response.writeHead(302, { location: `/en/${search}` }).end();
   } else {
-    sendFile(pathname, response);
+    sendFile(pathname, request, response);
   }
 }).listen(PORT, 'localhost', () => {
   console.log(`Traditional Chinese: http://localhost:${PORT}/`);
@@ -50,7 +54,7 @@ function forwardToApi(request, response) {
 }
 
 /** A file of the build, or the page that starts the app in the language of the URL. */
-function sendFile(pathname, response) {
+function sendFile(pathname, request, response) {
   let file = join(SITE, pathname);
   if (extname(pathname) === '') {
     file = join(SITE, pathname.startsWith('/en/') ? 'en' : '', 'index.html');
@@ -61,8 +65,16 @@ function sendFile(pathname, response) {
     response.writeHead(404).end('Not found');
     return;
   }
-  response.writeHead(200, {
+  const headers = {
     'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
-  });
-  createReadStream(file).pipe(response);
+    vary: 'accept-encoding',
+  };
+  // Compressed like on a real server, so that what Lighthouse measures here is realistic.
+  if (COMPRESSIBLE.has(extname(file)) && request.headers['accept-encoding']?.includes('gzip')) {
+    response.writeHead(200, { ...headers, 'content-encoding': 'gzip' });
+    createReadStream(file).pipe(createGzip()).pipe(response);
+  } else {
+    response.writeHead(200, headers);
+    createReadStream(file).pipe(response);
+  }
 }
