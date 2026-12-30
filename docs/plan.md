@@ -198,3 +198,4 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 - [資料模型](data-model.md)
 - [API 規格](api.md)
 - [架構決策紀錄](decisions/)
+- [效能紀錄](performance.md)

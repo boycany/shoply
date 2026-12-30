@@ -1,9 +1,14 @@
 @import 'tailwindcss';
 
 @theme {
-  /* 字型：覆寫 Tailwind 預設的 sans，整個網站的預設字型就會是 Satoshi */
-  --font-sans: 'Satoshi', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Clash Display', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  /*
+   * 字型：覆寫 Tailwind 預設的 sans，整個網站的預設字型就會是 Satoshi。
+   * Satoshi 與 Clash Display 沒有中文字，中文使用裝置內建的字型：下載中文字型要 1 MB 以上，
+   * 會和最大的圖片搶頻寬（見 docs/performance.md）。
+   */
+  --font-chinese: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC';
+  --font-sans: 'Satoshi', ui-sans-serif, system-ui, var(--font-chinese), sans-serif;
+  --font-display: 'Clash Display', ui-sans-serif, system-ui, var(--font-chinese), sans-serif;
 
   /* 顏色（對應 Avion Style Guide） */
   --color-primary-dark: #2a254b; /* Dark Primary */
