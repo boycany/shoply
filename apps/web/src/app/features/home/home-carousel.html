@@ -8,7 +8,7 @@
   <div
     #track
     (scroll)="onScroll()"
-    class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] motion-safe:scroll-smooth"
+    class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none motion-safe:scroll-smooth"
   >
     @for (slide of slides(); track slide.id) {
       <!-- inert: the slides out of view are left out for the keyboard and screen readers -->
@@ -27,7 +27,7 @@
           />
         </div>
         <div class="flex grow flex-col px-6 py-10 lg:p-15">
-          <h2 class="font-display text-h3 text-balance lg:max-w-128 lg:text-h2">
+          <h2 class="font-display text-h3 text-balance lg:max-w-lg lg:text-h2">
             {{ slide.title }}
           </h2>
           <!-- Desktop: at the bottom, below the link -->
