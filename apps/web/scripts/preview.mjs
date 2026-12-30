@@ -22,6 +22,7 @@ const CONTENT_TYPES = {
   '.ico': 'image/x-icon',
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
 };
 
 /** Text shrinks to about a third; the favicon hardly does. */

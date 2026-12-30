@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+
 import { buildCategories } from './categories.seed.js';
 import { buildProducts, ProductSeed, VariantSeed } from './products.seed.js';
 import { text } from './seed-text.js';
@@ -12,6 +14,7 @@ function productSeed(overrides: Partial<ProductSeed> = {}): ProductSeed {
     description: 'A product for tests.',
     highlights: [],
     categoryId: 'c-test',
+    photo: 'test',
     price: 100,
     variants: [{ sku: 'p100-a', options: { color: text('黑色', 'Black') }, stock: 1 }],
     rating: 4,
@@ -45,6 +48,16 @@ describe('buildProducts', () => {
         expect(count, leafId).toBeGreaterThanOrEqual(5);
       }
       expect(products.length).toBeGreaterThanOrEqual(60);
+    });
+
+    it('shows photos that exist', () => {
+      for (const { _id, images } of buildProducts(realCategoryIds)) {
+        expect(images, _id).toHaveLength(1);
+        expect(
+          existsSync(new URL(`../../../web/public${images[0]}`, import.meta.url)),
+          images[0],
+        ).toBe(true);
+      }
     });
 
     it('gives every product three highlights', () => {
@@ -85,8 +98,8 @@ describe('buildProducts', () => {
       expect(product.createdAt.toISOString()).toBe('2026-12-01T10:00:00.000Z');
     });
 
-    it('generates three images', () => {
-      expect(product.images).toHaveLength(3);
+    it('takes its photo from the frontend', () => {
+      expect(product.images).toEqual(['/images/products/test.webp']);
     });
   });
 

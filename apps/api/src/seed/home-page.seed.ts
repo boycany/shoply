@@ -6,9 +6,9 @@ import {
 } from '../home/schemas/home-page.schema.js';
 import { text, toLocalizedText } from './seed-text.js';
 
-/** Placeholder photos, like the product images. */
-function image(name: string, width: number, height: number): string {
-  return `https://picsum.photos/seed/${name}/${width}/${height}`;
+/** A file in apps/web/public/images/home. */
+function image(name: string): string {
+  return `/images/home/${name}.webp`;
 }
 
 const SECTIONS: HomeSectionEntity[] = [
@@ -23,7 +23,7 @@ const SECTIONS: HomeSectionEntity[] = [
           '主動降噪讓車廂安靜下來，單次充電可聽 30 小時。',
           'Noise cancelling quiets the train, and one charge lasts 30 hours.',
         ),
-        imageUrl: image('home-headphones', 1040, 1168),
+        imageUrl: image('headphones'),
         link: { label: text('看降噪耳機', 'See AirBeat'), target: 'product', targetId: 'p003' },
       },
       {
@@ -33,7 +33,7 @@ const SECTIONS: HomeSectionEntity[] = [
           '從入門到旗艦，找到適合你的那一支。',
           'From entry level to flagship, find the one that suits you.',
         ),
-        imageUrl: image('home-phones', 1040, 1168),
+        imageUrl: image('phones'),
         link: {
           label: text('逛智慧型手機', 'Shop smartphones'),
           target: 'category',
@@ -47,7 +47,7 @@ const SECTIONS: HomeSectionEntity[] = [
           '精華液與洗面乳，從每天的基礎保養開始。',
           'Serums and cleansers for a simple routine, every day.',
         ),
-        imageUrl: image('home-skincare', 1040, 1168),
+        imageUrl: image('skincare'),
         link: {
           label: text('逛臉部保養', 'Shop skincare'),
           target: 'category',
@@ -72,7 +72,7 @@ const SECTIONS: HomeSectionEntity[] = [
       '記憶枕、乳膠枕、羽絲絨枕，不同的軟硬與高度，依照你習慣的睡姿挑選。',
       'Memory foam, latex or down-like: pick the height and firmness that fit the way you sleep.',
     ),
-    imageUrl: image('home-pillows', 1440, 1206),
+    imageUrl: image('pillows'),
     link: { label: text('挑選枕頭', 'Shop pillows'), target: 'category', targetId: 'c-pillow' },
   },
   {

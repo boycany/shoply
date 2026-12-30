@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import mongoose from 'mongoose';
 
 import { HomePageSchema, type HomeSectionEntity } from '../home/schemas/home-page.schema.js';
@@ -28,6 +29,17 @@ describe('buildHomePage', () => {
   function build(...sections: HomeSectionEntity[]) {
     return buildHomePage(new Set(['c-3c']), new Set(['p001']), sections);
   }
+
+  it('shows photos that exist', () => {
+    const categoryIds = new Set(buildCategories().map(({ _id }) => _id));
+    const productIds = new Set(buildProducts(categoryIds).map(({ _id }) => _id));
+    const photos = JSON.stringify(buildHomePage(categoryIds, productIds)).match(/\/images\/[^"]+/g);
+
+    expect(photos).toHaveLength(4);
+    for (const photo of photos ?? []) {
+      expect(existsSync(new URL(`../../../web/public${photo}`, import.meta.url)), photo).toBe(true);
+    }
+  });
 
   it('builds a page that fits the schema and the other seeds', () => {
     const categoryIds = new Set(buildCategories().map(({ _id }) => _id));

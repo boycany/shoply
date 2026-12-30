@@ -51,7 +51,7 @@ interface Product {
   promoText: LocalizedText | null; // 促銷標語
   description: LocalizedText;
   highlights: LocalizedText[]; // 商品賣點，seed 中每個商品三條
-  images: string[];
+  images: string[]; // 圖片的網址，見下方
   categoryId: string; // 參照 categories
   price: number; // 售價，等於最低的規格價格
   originalPrice: number | null; // 原價，用來顯示劃線價
@@ -83,6 +83,12 @@ interface Variant {
 每個規格是「一種選項組合」，例如「黑色 128G」與「黑色 256G」是兩筆，各有自己的 sku、價格與庫存。前端顯示選項按鈕時，從 `variants` 的 `options` 整理出選項群組。
 
 `Product.price` 必須等於**最低的規格價格**：商品卡片顯示「NT$890 起」，列表依 `Product.price` 排序，兩者不一致時看起來會像排錯。seed 會檢查這條規則。
+
+### 圖片放在前端
+
+`images` 與首頁區塊的 `imageUrl` 儲存的是路徑，例如 `/images/products/headphones-1.webp`，沒有網域。檔案在 `apps/web/public/images/`，和網站一起部署，所以開發、預覽與正式環境都不用修改資料。之後換成圖片服務時，只要改成完整的網址，API 與前端都不受影響。
+
+照片來自 Unsplash，每種商品三張，同種商品共用。來源、裁切的尺寸與壓縮的程度記錄在 `apps/web/scripts/download-images.mjs`；seed 的測試會檢查每個檔案都存在。
 
 ### 分類以 ID 參照
 
