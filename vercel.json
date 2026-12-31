@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build -w web",
+  "outputDirectory": "apps/web/dist/web/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://shoply-api-91111964164.asia-east1.run.app/api/:path*"
+    },
+    { "source": "/en/((?!.*\\.).*)", "destination": "/en/index.html" },
+    { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.(js|css)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    }
+  ]
+}
