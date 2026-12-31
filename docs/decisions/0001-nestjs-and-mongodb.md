@@ -15,7 +15,7 @@
 ## 理由
 
 - NestJS 的 module、依賴注入（DI）、decorator 寫法與 Angular 非常相似，開發者能把前端經驗直接遷移過來，學習曲線最平緩。
-- 前端使用 Angular、後端使用 NestJS（底層預設為 Express）、資料庫使用 MongoDB，構成完整的 MEAN stack，與求職時常見的技術要求相符。
+- 前端使用 Angular、後端使用 NestJS（底層預設為 Express）、資料庫使用 MongoDB，構成完整的 MEAN stack，是業界常見的組合。
 - 前後端都使用 TypeScript，可以共用型別定義。
 
 ## 替代方案
