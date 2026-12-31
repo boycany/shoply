@@ -70,3 +70,79 @@ jobs:
         run: npm run test:e2e -w api
         env:
           MONGODB_URI: mongodb://localhost:27017/shoply
+
+  changes:
+    name: Find out what changed
+    # Pull requests only test; GitHub does not even give them what the deployment needs.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.compare.outputs.api }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # A change of the frontend or the documents does not need a new API. This file is in the list
+      # so that a change of the deployment is tried at once.
+      - id: compare
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- \
+            apps/api packages/shared-types package.json package-lock.json .dockerignore \
+            .github/workflows/ci.yml
+          then
+            echo 'api=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'api=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-api:
+    name: Deploy the API
+    needs: [test, changes]
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      # Lets GitHub vouch for this run to Google Cloud, so that no key has to be stored.
+      id-token: write
+
+    env:
+      REGION: asia-east1
+      SERVICE: shoply-api
+      REGISTRY: asia-east1-docker.pkg.dev
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned to a commit: a tag can be moved to other code, and these two can deploy.
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          # None of these is a secret: Google only accepts them from the main branch of this repo.
+          project_id: shoply-519402
+          workload_identity_provider: projects/91111964164/locations/global/workloadIdentityPools/github/providers/shoply
+          service_account: shoply-deploy@shoply-519402.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build and push the image
+        run: |
+          image="$REGISTRY/shoply-519402/shoply/api:${GITHUB_SHA::7}"
+          gcloud auth configure-docker "$REGISTRY" --quiet
+          docker build -f apps/api/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      # Only the image: the limits, the secret and the identity stay as they are. A version that
+      # does not start gets no visitors; the previous one keeps running.
+      - name: Deploy
+        run: gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --quiet
+
+      - name: Check that the API and its database answer
+        run: |
+          url="$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 "$url/api/health"
