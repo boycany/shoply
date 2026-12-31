@@ -27,4 +27,4 @@
 ## 替代方案
 
 - **後端開啟 CORS，允許前端的來源**：不需要 proxy，但帶 cookie 的請求要額外設定允許憑證，cookie 的 `SameSite` 設定也會更複雜。
-- **以子網域部署**（例如 `api.shoply.com`）：前後端可以完全獨立部署，但同樣需要處理 CORS 與跨來源 cookie。正式環境採用哪一種結構，於階段 8 決定；`/api` 前綴對兩種結構都沒有壞處。
+- **以子網域部署**（例如 `api.shoply.com`）：前後端可以完全獨立部署，但同樣需要處理 CORS 與跨來源 cookie。正式環境最後採用同一個網域，由 Vercel 轉送 `/api`，見 [ADR 0023](0023-deployment.md)。
