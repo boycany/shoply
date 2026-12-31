@@ -29,10 +29,15 @@ The human in this repo is referred to as "the developer".
   3. Wait for the developer to reply "ok go" before editing. If the developer asks
      for changes to the plan, revise it and confirm again.
   4. When done, report what changed and the verification results.
-- **The developer commits by default.** Commit only when the developer asks you to,
-  and never push.
-- **`main` only changes through pull requests** that pass the `Test` check, and merging
-  deploys: work on a branch, and tell the developer when it is ready for a pull request.
+- **The developer commits by default.** Commit only when the developer asks you to.
+- **`main` only changes through pull requests** that pass the `Test` check. When the developer
+  has asked for the work, you may push its branch, open the pull request and fix failing checks.
+  Never push to `main`.
+- **Merge only when the developer says exactly 「合併到 main」**, for the pull request at hand.
+  Merging deploys to the live site, so nothing else counts: not "ok go", "done" or "looks good",
+  and not an earlier merge. Do not turn on auto-merge either.
+- **This repository is public.** Never write passwords, connection strings with credentials,
+  database addresses or user names, IP addresses or personal data into any file or commit.
 
 ## Commands
 
