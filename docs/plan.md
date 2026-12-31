@@ -190,8 +190,8 @@ API 已在階段 0 設計好（`GET /products` 的 `q`、`categoryId`、`sort`�
 | 4.8-2 | API 的 Dockerfile 與健康檢查                                      | 已完成 |
 | 4.8-3 | 建立 MongoDB Atlas，寫入種子資料                                  | 已完成 |
 | 4.8-4 | 部署 API 到 Cloud Run、前端到 Vercel，設定 `/api` 的轉送          | 已完成 |
-| 4.8-5 | GitHub Actions：執行測試，合併到 `main` 後自動部署                | 進行中 |
-| 4.8-6 | 驗收：在線上走一遍購物流程，量 Lighthouse，把網址放進 README      | 未開始 |
+| 4.8-5 | GitHub Actions：執行測試，合併到 `main` 後自動部署                | 已完成 |
+| 4.8-6 | 驗收：在線上走一遍購物流程，量 Lighthouse，把網址放進 README      | 進行中 |
 
 ### 階段 5 要處理的問題
 
