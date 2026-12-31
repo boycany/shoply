@@ -23,9 +23,19 @@ export interface ErrorResponse {
   requestId: string;
 }
 
-/** The codes the API answers with so far; see docs/api.md for which endpoint uses which. */
+/** The codes the API answers with; see docs/api.md for which endpoint uses which. */
 export type ErrorCode =
-  'VALIDATION_FAILED' | 'PRODUCT_NOT_FOUND' | 'CART_ITEM_NOT_FOUND' | 'INSUFFICIENT_STOCK';
+  | 'VALIDATION_FAILED'
+  | 'PRODUCT_NOT_FOUND'
+  | 'CATEGORY_NOT_FOUND'
+  | 'CART_ITEM_NOT_FOUND'
+  | 'INSUFFICIENT_STOCK'
+  // For errors without a code of their own, chosen by their status code.
+  | 'NOT_FOUND'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'BAD_REQUEST'
+  | 'SERVICE_UNAVAILABLE'
+  | 'INTERNAL_ERROR';
 
 /** The `details` of INSUFFICIENT_STOCK: enough to tell the customer how many more they can add. */
 export interface InsufficientStockDetails {

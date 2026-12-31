@@ -1,4 +1,3 @@
-import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { CategoriesController } from './categories.controller.js';
@@ -53,11 +52,11 @@ describe('CategoriesController', () => {
     });
   });
 
-  it('throws NotFoundException when the category does not exist', async () => {
+  it('answers with CATEGORY_NOT_FOUND when the category does not exist', async () => {
     service.findById.mockResolvedValue(null);
 
-    await expect(controller.findOne('not-exist', 'zh-Hant')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(controller.findOne('not-exist', 'zh-Hant')).rejects.toMatchObject({
+      response: { statusCode: 404, code: 'CATEGORY_NOT_FOUND' },
+    });
   });
 });

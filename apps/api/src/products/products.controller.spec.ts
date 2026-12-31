@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { ProductsController } from './products.controller.js';
@@ -99,9 +99,11 @@ describe('ProductsController', () => {
     expect(service.findPage).not.toHaveBeenCalled();
   });
 
-  it('throws NotFoundException when the product does not exist', async () => {
+  it('answers with PRODUCT_NOT_FOUND when the product does not exist', async () => {
     service.findById.mockResolvedValue(null);
 
-    await expect(controller.findOne('p999', 'zh-Hant')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(controller.findOne('p999', 'zh-Hant')).rejects.toMatchObject({
+      response: { statusCode: 404, code: 'PRODUCT_NOT_FOUND' },
+    });
   });
 });
