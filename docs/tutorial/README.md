@@ -40,3 +40,4 @@
 | [4.8-2](4.8-2-dockerfile.md)    | API 的 Dockerfile 與健康檢查：分階段打包、停止訊號（PID 1） |
 | [4.8-3](4.8-3-mongodb-atlas.md) | MongoDB Atlas：選擇機房、最小權限、不留下密碼的紀錄         |
 | [4.8-4](4.8-4-deploy.md)        | 部署到 Cloud Run 與 Vercel：路徑的規則、SPA fallback、快取  |
+| [4.8-5](4.8-5-ci-cd.md)         | 自動測試與自動部署：PR、不存放金鑰的部署、讓容器保持啟動    |
