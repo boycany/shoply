@@ -31,6 +31,8 @@ The human in this repo is referred to as "the developer".
   4. When done, report what changed and the verification results.
 - **The developer commits by default.** Commit only when the developer asks you to,
   and never push.
+- **`main` only changes through pull requests** that pass the `Test` check, and merging
+  deploys: work on a branch, and tell the developer when it is ready for a pull request.
 
 ## Commands
 

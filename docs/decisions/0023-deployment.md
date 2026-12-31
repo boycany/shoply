@@ -17,6 +17,8 @@
 - **前端放在 Vercel。** `vercel.app` 的網址是唯一的入口。設定寫在根目錄的 `vercel.json`。
 - **`/api` 由 Vercel 轉送到 Cloud Run。** 對瀏覽器來說是同一個來源。
 - **API 以容器在 Cloud Run 執行**，與資料庫放在同一個機房（`asia-east1`）。
+- **測試通過才上線。** GitHub Actions 測試每個 PR 與 `main`；通過之後才部署 API，Vercel 也等同一個檢查（見[實作筆記](../tutorial/4.8-5-ci-cd.md)）。
+- **GitHub 不存放金鑰**，以 Workload Identity Federation 取得短時間有效的權限，只限這個 repo 的 `main`。
 - **密碼存放在 Secret Manager**，API 使用專用的身分，只能讀取這一個密碼。
 
 費用的保護：
@@ -36,7 +38,7 @@
 
 ## 代價
 
-- 閒置之後，第一個人要等容器啟動。
+- 閒置之後，第一個人要等容器啟動，約 5 秒。每天 7:00 到 21:00 以排程每 10 分鐘呼叫一次，讓容器保持啟動；其他時間仍然要等。
 - Cloud Run 不能保證絕對不收費。
 - Atlas 要允許所有 IP 連線，因為 Cloud Run 的 IP 不固定。以長密碼、加密連線與最小權限保護。
 - 有三個平台要管理。
