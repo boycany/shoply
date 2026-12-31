@@ -4,7 +4,7 @@
 
 A mock e-commerce site built from scratch with Angular, NestJS and MongoDB, in Traditional Chinese and English.
 
-**線上網站**：準備中
+**線上網站**：[shoply-lilac.vercel.app](https://shoply-lilac.vercel.app)（[English](https://shoply-lilac.vercel.app/en/)）
 
 <p>
   <img src="docs/images/home-desktop.jpg" alt="首頁的桌面版：主視覺輪播" width="68%" />
