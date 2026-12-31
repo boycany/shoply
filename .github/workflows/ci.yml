@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Only what a job asks for itself; reading the code is all that testing needs.
+permissions:
+  contents: read
+
+# A new push to a pull request makes the run of the previous one pointless. Runs on main are never
+# cancelled: they deploy.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    # Branch protection and Vercel refer to the check by this name.
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      # For the e2e tests: the same version as compose.yaml and Atlas.
+      mongo:
+        image: mongo:8
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NG_CLI_ANALYTICS: 'false'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Also builds shared-types (postinstall)
+      - run: npm ci
+
+      - name: Check the formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build the API
+        run: npm run build -w api
+
+      # Fails when a translation is missing
+      - name: Build the frontend
+        run: npm run build -w web
+
+      - name: Test the API
+        run: npm test -w api
+
+      - name: Test the frontend
+        run: npm test -w web -- --watch=false
+
+      - name: Test the API on a real MongoDB
+        run: npm run test:e2e -w api
+        env:
+          MONGODB_URI: mongodb://localhost:27017/shoply
